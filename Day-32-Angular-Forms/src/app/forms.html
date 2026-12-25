@@ -1,0 +1,26 @@
+<h2>Register student</h2>
+<form #template="ngForm" (ngSubmit)="saveTemplate(template)">
+  <label>Name <input name="studentName" [(ngModel)]="model.studentName" #name="ngModel" required minlength="2"></label>
+  @if(name.touched && name.invalid){<small>Enter at least two characters.</small>}
+  <label>Department <input name="department" [(ngModel)]="model.department" #dept="ngModel" required pattern="[A-Za-z][A-Za-z &amp;-]*"></label>
+  @if(dept.touched && dept.invalid){<small>Enter a department beginning with a letter.</small>}
+  <label>Email <input name="email" [(ngModel)]="model.email" #email="ngModel" type="email" email required></label>
+  @if(email.touched && email.invalid){<small>Enter a valid email.</small>}
+  <label>Marks <input name="marks" [(ngModel)]="model.marks" #marks="ngModel" type="number" min="0" max="100" required></label>
+  @if(marks.touched && marks.invalid){<small>Enter marks from 0 to 100.</small>}
+  <button [disabled]="template.invalid || saving">Register</button>
+</form>
+
+<h2>Reactive registration</h2>
+<form [formGroup]="registration" (ngSubmit)="saveReactive()">
+  <label>Name <input formControlName="studentName"></label>
+  @if(registration.controls.studentName.touched && registration.controls.studentName.invalid){<small>Enter at least two characters.</small>}
+  <label>Department <input formControlName="department"></label>
+  @if(registration.controls.department.touched && registration.controls.department.invalid){<small>Enter a department beginning with a letter.</small>}
+  <label>Email <input formControlName="email" type="email"></label>
+  @if(registration.controls.email.touched && registration.controls.email.invalid){<small>Enter a valid email.</small>}
+  <label>Marks <input formControlName="marks" type="number"></label>
+  @if(registration.controls.marks.touched && registration.controls.marks.invalid){<small>Enter marks from 0 to 100.</small>}
+  <button [disabled]="saving">Register</button>
+</form>
+@if(status){<p role="status">{{status}}</p>}@if(error){<p role="alert">{{error}}</p>}
