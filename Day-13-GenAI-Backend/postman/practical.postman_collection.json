@@ -1,0 +1,217 @@
+{
+  "info": {
+    "name": "WTN Day 13",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "student POST",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentName\": \"Asha Patel\", \"department\": \"Computing\", \"email\": \"asha@example.edu\", \"marks\": 76}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('studentId', pm.response.json().studentId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "student GET",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/students"
+      }
+    },
+    {
+      "name": "student GET",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/students/{{studentId}}"
+      }
+    },
+    {
+      "name": "student PUT",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8080/api/students/{{studentId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentName\": \"Asha Patel\", \"department\": \"Computing\", \"email\": \"asha@example.edu\", \"marks\": 76}"
+        }
+      }
+    },
+    {
+      "name": "student DELETE",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8080/api/students/{{studentId}}"
+      }
+    },
+    {
+      "name": "course POST",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/courses",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"CS101\", \"title\": \"Programming\", \"credits\": 4}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('courseId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "course GET",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/courses"
+      }
+    },
+    {
+      "name": "course GET",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/courses/{{courseId}}"
+      }
+    },
+    {
+      "name": "course PUT",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8080/api/courses/{{courseId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\": \"CS101\", \"title\": \"Programming\", \"credits\": 4}"
+        }
+      }
+    },
+    {
+      "name": "course DELETE",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8080/api/courses/{{courseId}}"
+      }
+    },
+    {
+      "name": "marks POST",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/api/marks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentId\": 1, \"courseId\": 1, \"score\": 76}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.collectionVariables.set('marksId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "marks GET",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/marks"
+      }
+    },
+    {
+      "name": "marks GET",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/marks/{{marksId}}"
+      }
+    },
+    {
+      "name": "marks PUT",
+      "request": {
+        "method": "PUT",
+        "url": "http://localhost:8080/api/marks/{{marksId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentId\": 1, \"courseId\": 1, \"score\": 76}"
+        }
+      }
+    },
+    {
+      "name": "marks DELETE",
+      "request": {
+        "method": "DELETE",
+        "url": "http://localhost:8080/api/marks/{{marksId}}"
+      }
+    },
+    {
+      "name": "Feign course catalogue",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/students/catalogue"
+      }
+    },
+    {
+      "name": "Kafka registration history",
+      "request": {
+        "method": "GET",
+        "url": "http://localhost:8080/api/marks/registrations"
+      }
+    }
+  ]
+}
