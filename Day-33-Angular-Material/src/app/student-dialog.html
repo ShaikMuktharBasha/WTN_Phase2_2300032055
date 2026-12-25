@@ -1,0 +1,10 @@
+<h2 mat-dialog-title>{{student?"Edit student":"Register student"}}</h2>
+<form #form="ngForm" (ngSubmit)="form.valid && ref.close(value)">
+  <mat-dialog-content>
+    <mat-form-field><mat-label>Name</mat-label><input matInput name="studentName" required [(ngModel)]="value.studentName"></mat-form-field>
+    <mat-form-field><mat-label>Department</mat-label><input matInput name="department" required [(ngModel)]="value.department"></mat-form-field>
+    <mat-form-field><mat-label>Email</mat-label><input matInput name="email" type="email" email required [(ngModel)]="value.email"></mat-form-field>
+    <mat-form-field><mat-label>Marks</mat-label><input matInput name="marks" type="number" min="0" max="100" required [(ngModel)]="value.marks"></mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions><button mat-button type="button" mat-dialog-close>Cancel</button><button mat-flat-button [disabled]="form.invalid">Save</button></mat-dialog-actions>
+</form>

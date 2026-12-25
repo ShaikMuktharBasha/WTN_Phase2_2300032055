@@ -1,0 +1,25 @@
+<mat-toolbar><button mat-button (click)="sidebar.toggle()">Menu</button><span>Student Management</span></mat-toolbar>
+<mat-sidenav-container><mat-sidenav #sidebar mode="side" opened><p>Student directory</p></mat-sidenav>
+<mat-sidenav-content><section><h1>Student directory</h1>
+  <button mat-flat-button (click)="edit(null)">Register student</button>
+  <mat-form-field><mat-label>Search directory</mat-label><input matInput #query (input)="filter(query.value)"></mat-form-field>
+  @if(loading){<p role="status">Loading students…</p>}
+  @if(error){<p role="alert">{{error}} <button mat-button (click)="reload()">Reload</button></p>}
+  @if(notice){<p role="status">{{notice}}</p>}
+  <div class="table"><table mat-table [dataSource]="table" matSort>
+    @for(column of columns;track column){
+      <ng-container [matColumnDef]="column">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="column==='actions'">{{column === 'studentName' ? 'Name' : column}}</th>
+        <td mat-cell *matCellDef="let student">
+          @if(column==='actions'){
+            <button mat-button (click)="edit(student)">Edit</button><button mat-button (click)="remove(student)">Delete</button>
+          }@else{ {{student[column]}} }
+        </td>
+      </ng-container>
+    }
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row;columns:columns"></tr>
+    <tr *matNoDataRow><td [attr.colspan]="columns.length">No matching students.</td></tr>
+  </table></div>
+  <mat-paginator [pageSize]="5" [pageSizeOptions]="[5,10,25]" aria-label="Student pages"/>
+</section></mat-sidenav-content></mat-sidenav-container>
