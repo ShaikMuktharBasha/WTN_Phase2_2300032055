@@ -1,0 +1,19 @@
+<h1>Student list</h1>
+<label>Department <select [(ngModel)]="department"><option value="">All</option><option>Computing</option><option>Mathematics</option></select></label>
+<h2>Modern control flow</h2>
+@switch(department){
+  @case('Computing'){<p>Computing students</p>}
+  @case('Mathematics'){<p>Mathematics students</p>}
+  @default{<p>All departments</p>}
+}
+@if(visible.length){
+  @for(student of visible;track student.studentId){
+    <article [ngClass]="{excellent:student.marks>=85}" [ngStyle]="{'border-inline-start-color':student.marks>=85?'#207447':'#497197'}">
+      {{student.studentName|uppercase}} · {{student.department|lowercase}} · {{student.marks|number:'1.1-1'}}
+    </article>
+  }
+}@else{<p>No matching students.</p>}
+<h2>Traditional control flow</h2>
+<div [ngSwitch]="department"><p *ngSwitchCase="'Computing'">Computing</p><p *ngSwitchDefault>Directory view</p></div>
+<ul *ngIf="visible.length"><li *ngFor="let student of visible">{{student.studentName}}</li></ul>
+<p>Updated {{today|date:'mediumDate'}} · Example transcript charge {{25|currency:'INR'}}</p>
