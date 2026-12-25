@@ -1,0 +1,14 @@
+<h1>Student directory</h1>
+<form #entry="ngForm" (ngSubmit)="submit()">
+  <label>Name <input name="studentName" required [(ngModel)]="form.studentName"></label>
+  <label>Department <input name="department" required [(ngModel)]="form.department"></label>
+  <label>Email <input name="email" type="email" email required [(ngModel)]="form.email"></label>
+  <label>Marks <input name="marks" type="number" min="0" max="100" required [(ngModel)]="form.marks"></label>
+  <button [disabled]="entry.invalid">{{editing===null?'Add student':'Save student'}}</button>
+  @if(editing!==null){ <button type="button" (click)="reset()">Cancel</button> }
+</form>
+@for(student of records();track student.studentId){
+  <article>{{student.studentName}} · {{student.department}}
+    <button (click)="edit(student)">Edit</button> <button (click)="remove(student.studentId)">Delete</button>
+  </article>
+}@empty{<p>No students.</p>}

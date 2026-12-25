@@ -1,0 +1,10 @@
+:root{font-family:system-ui,sans-serif;color:#16314a;background:#f2f6fa}
+body{margin:0}
+wtn-root{display:block;max-width:76rem;margin:auto;padding:clamp(1rem,4vw,3rem)}
+header,nav,section,article,form,footer{margin-block:1rem}
+article,section,form{padding:1rem;background:white;border:1px solid #c5d5e4;border-radius:.55rem}
+article{border-inline-start:4px solid #497197}.excellent{background:#e7f8f0}
+nav{display:flex;gap:1rem;flex-wrap:wrap} label{display:block;margin-block:.6rem}
+input,button,select{font:inherit} input,select{padding:.4rem;max-width:100%}
+[role=alert],small{color:#9c2133} .table{overflow:auto} mat-sidenav p{padding:1rem}
+mat-form-field{margin:.75rem;max-width:100%}
