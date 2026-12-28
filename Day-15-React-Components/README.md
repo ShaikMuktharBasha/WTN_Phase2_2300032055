@@ -9,3 +9,7 @@ With Node 22, run npm install and npm run dev. Open http://localhost:5173. Run n
 ## Expected output
 
 Five student cards appear under the header.
+
+## Execution screenshot
+
+[Captured application](screenshots/execution.png)

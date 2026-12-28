@@ -11,3 +11,7 @@ Run the Day 04 Spring backend on port 8080. For database persistence start it wi
 ## Expected output
 
 Register, edit and remove students through the real Spring backend.
+
+## Execution screenshot
+
+[Captured application](screenshots/execution.png)

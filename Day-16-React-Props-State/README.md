@@ -9,3 +9,7 @@ With Node 22, run npm install and npm run dev. Open http://localhost:5173. Run n
 ## Expected output
 
 The counter updates on click. Enter marks to see total, average and pass/fail. Search narrows the cards.
+
+## Execution screenshot
+
+[Captured application](screenshots/execution.png)

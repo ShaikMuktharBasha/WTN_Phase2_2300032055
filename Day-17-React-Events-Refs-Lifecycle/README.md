@@ -9,3 +9,7 @@ With Node 22, run npm install and npm run dev. Open http://localhost:5173. Run n
 ## Expected output
 
 Focus jumps to the input. Submit displays its raw value. Open the console and mount/unmount both examples.
+
+## Execution screenshot
+
+[Captured application](screenshots/execution.png)

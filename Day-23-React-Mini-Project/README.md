@@ -11,3 +11,7 @@ Run the Day 04 Spring backend on port 8080. For database persistence start it wi
 ## Expected output
 
 Sort and search records while editing, registering and deleting real student records.
+
+## Execution screenshot
+
+[Captured application](screenshots/execution.png)

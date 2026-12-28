@@ -11,3 +11,7 @@ Ordinary components render props directly. withLogger adds a shared logging effe
 ## Expected output
 
 The console logs both wrapped components. Selecting a student changes the rendered card.
+
+## Execution screenshot
+
+[Captured application](screenshots/execution.png)

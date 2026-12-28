@@ -6,8 +6,15 @@ Run mvn spring-boot:run with Java 17+. The fixture exposes student and course ID
 
 ## Architecture
 
-    HTTP -> Single Spring Boot process
-                -> Student, Department, Course and Marks modules
-                -> Shared JPA persistence and database
+~~~mermaid
+flowchart LR
+    Client --> Monolith[Single Spring Boot process]
+    Monolith --> Students[Student]
+    Monolith --> Department[Department]
+    Monolith --> Course[Course]
+    Monolith --> Marks[Marks]
+    Marks --> Students & Course
+    Students & Department & Course & Marks --> Database[(Shared database)]
+~~~
 
 The monolith deploys as one artifact and joins records in one transaction. The microservices exercise deploys each service independently with its own database and exchanges IDs over HTTP or Kafka.

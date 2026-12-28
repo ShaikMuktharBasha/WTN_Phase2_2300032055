@@ -9,3 +9,7 @@ With Node 22, run npm install and npm run dev. Open http://localhost:5173. Run n
 ## Expected output
 
 Guest dashboard visits redirect to sign-in. The signed-in session can view the dashboard.
+
+## Execution screenshot
+
+[Captured application](screenshots/execution.png)

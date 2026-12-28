@@ -11,3 +11,7 @@ Run npm run server separately. GET http://localhost:3001/students streams JSON f
 ## Expected output
 
 Click a student link and reload its URL to see the selected record.
+
+## Execution screenshot
+
+[Captured application](screenshots/execution.png)
