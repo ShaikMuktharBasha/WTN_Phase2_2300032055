@@ -1,0 +1,91 @@
+import {createContext,useContext,useEffect,useState} from 'react';
+import {Link,Navigate,Outlet,useLocation,useNavigate} from 'react-router-dom';
+import {api} from './api';
+import {Editor,Remote,options,useApi,useToast} from './ui';
+
+const Auth=createContext(null);
+export const useAuth=()=>useContext(Auth);
+
+export function AuthProvider({children}){
+  const [session,setSession]=useState({loading:true,user:null,error:false});
+  const [attempt,setAttempt]=useState(0);
+  useEffect(()=>{
+    const controller=new AbortController();
+    api.get('/auth/me',{signal:controller.signal}).then(({data})=>{
+      if(!controller.signal.aborted)setSession({loading:false,user:data,error:false});
+    }).catch(error=>{
+      if(!controller.signal.aborted)setSession({loading:false,user:null,error:error.response?.status!==401});
+    });
+    return ()=>controller.abort();
+  },[attempt]);
+  useEffect(()=>{
+    const id=api.interceptors.response.use(response=>response,error=>{
+      if(error.response?.status===401 && !['/auth/login','/auth/register','/auth/me'].includes(error.config?.url)){
+        setSession({loading:false,user:null,error:false});
+      }
+      return Promise.reject(error);
+    });
+    return ()=>api.interceptors.response.eject(id);
+  },[]);
+  const login=async input=>{
+    const {data}=await api.post('/auth/login',input);
+    setSession({loading:false,user:data,error:false});
+  };
+  const logout=async ()=>{
+    await api.post('/auth/logout');
+    setSession({loading:false,user:null,error:false});
+  };
+  return <Auth.Provider value={{...session,login,logout,retry:()=>{setSession({loading:true,user:null,error:false});setAttempt(value=>value+1);}}}>{children}</Auth.Provider>;
+}
+
+export function Guard({allow}){
+  const {loading,user,error,retry}=useAuth();
+  const location=useLocation();
+  if(loading)return <div className="state" role="status">Checking session…</div>;
+  if(error)return <div className="state error" role="alert">Could not check your session. <button onClick={retry}>Try again</button></div>;
+  if(!user)return <Navigate to="/login" state={{from:location.pathname}} replace/>;
+  return !allow || allow.includes(user.role)?<Outlet/>:<Navigate to="/unauthorized" replace/>;
+}
+
+function Gate({title,prompt,to,link,children}){
+  return <main className="entry"><aside className="entry-brand">
+    <div className="brand-symbol" aria-hidden="true">T</div><div className="brand-name">TalentNext</div>
+    <h2>Student<br/>Management</h2><p>Course enrollment, attendance and academic results.</p>
+  </aside><section className="entry-form">
+    <h1>{title}</h1>{children}<p>{prompt} <Link to={to}>{link}</Link></p>
+  </section></main>;
+}
+
+export function Login(){
+  const {user,login}=useAuth();
+  const location=useLocation();
+  if(user)return <Navigate to={location.state?.from||'/'} replace/>;
+  return <Gate title="Sign in" prompt="New student?" to="/register" link="Create an account">
+    <Editor fields={[{name:'email',label:'Email',type:'email'},{name:'password',label:'Password',type:'password',maxLength:72}]}
+      submit={login} label="Sign in"/>
+  </Gate>;
+}
+
+export const studentFields=departments=>[
+  {name:'studentName',label:'Full name',maxLength:100},
+  {name:'rollNumber',label:'Roll number',pattern:'[A-Za-z0-9\-]{4,24}',help:'4–24 letters, digits or hyphens'},
+  {name:'email',label:'Email',type:'email',maxLength:254},
+  {name:'gender',label:'Gender',options:['Female','Male','Non-binary','Prefer not to say'].map(value=>({label:value,value}))},
+  {name:'departmentId',label:'Department',type:'number',options:options(departments)},
+  {name:'semester',label:'Semester',type:'number',min:1,max:12},
+  {name:'phone',label:'Phone',type:'tel',maxLength:25,required:false},
+  {name:'address',label:'Address',type:'textarea',maxLength:255,required:false},
+];
+export function Register(){
+  const departments=useApi('/departments/catalogue');
+  const navigate=useNavigate();
+  const toast=useToast();
+  return <Gate title="Student registration" prompt="Already registered?" to="/login" link="Sign in">
+    <Remote resource={departments}>{data=><Editor fields={[...studentFields(data),{name:'password',label:'Password',type:'password',minLength:10,maxLength:72}]}
+      initial={{semester:1}} label="Create account" submit={async ({password,...profile})=>{
+        await api.post('/auth/register',{profile,password});
+        toast('Account created. You can sign in now.');
+        navigate('/login',{replace:true});
+      }}/>}</Remote>
+  </Gate>;
+}
