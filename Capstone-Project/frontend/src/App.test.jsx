@@ -38,6 +38,9 @@ test('shows required registration fields and a department from the API',async ()
   expect((await screen.findByLabelText('Full name')).required).toBe(true);
   expect(screen.getByRole('option',{name:'Computer Science'}).value).toBe('1');
   expect(screen.getByLabelText('Password').minLength).toBe(10);
-  const roll=screen.getByLabelText('Roll number');
-  expect(roll.getAttribute('pattern')).toContain('\\-');
+  const roll=screen.getByRole('textbox',{name:'Roll number'});
+  fireEvent.change(roll,{target:{value:'!bad'}});
+  expect(roll.validity.patternMismatch).toBe(true);
+  fireEvent.change(roll,{target:{value:'CS-1001'}});
+  expect(roll.validity.patternMismatch).toBe(false);
 });

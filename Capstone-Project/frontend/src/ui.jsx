@@ -67,8 +67,8 @@ export function Confirm({message,onCancel,onConfirm,busy}){
 export function Field({field,value,onChange}){
   const id=useId();
   const {name,label,type='text',options,required=true,min,max,minLength,maxLength,pattern,disabled,help}=field;
-  const attrs={id,name,required,disabled};
-  return <label className={'field '+(type==='textarea'?'full':'')} htmlFor={id}><span>{label}</span>
+  const attrs={id,name,required,disabled,'aria-labelledby':id+'-label','aria-describedby':help?id+'-help':undefined};
+  return <label className={'field '+(type==='textarea'?'full':'')} htmlFor={id}><span id={id+'-label'}>{label}</span>
     {type==='checkbox' ? <input {...attrs} required={false} type="checkbox" checked={Boolean(value)} onChange={event=>onChange(event.target.checked)}/>
     : options ? <select {...attrs} value={value??''} onChange={event=>onChange(field.type==='number' && event.target.value!==''?Number(event.target.value):event.target.value)}>
       <option value="">{required?'Select an option':'None'}</option>
@@ -77,7 +77,7 @@ export function Field({field,value,onChange}){
     : type==='textarea' ? <textarea {...attrs} maxLength={maxLength} value={value??''} onChange={event=>onChange(event.target.value)}/>
     : <input {...attrs} type={type} min={min} max={max} minLength={minLength} maxLength={maxLength} pattern={pattern}
       value={value??''} onChange={event=>onChange(type==='number'&&event.target.value!==''?Number(event.target.value):event.target.value)}/>}
-    {help&&<small>{help}</small>}
+    {help&&<small id={id+'-help'}>{help}</small>}
   </label>;
 }
 
