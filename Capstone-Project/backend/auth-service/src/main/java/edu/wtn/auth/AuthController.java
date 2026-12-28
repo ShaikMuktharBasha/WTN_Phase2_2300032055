@@ -11,6 +11,7 @@ import org.springframework.http.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name="Authentication",description="Student registration, account credentials and browser sessions")
 @RestController
 public class AuthController {
     private final AuthService service;
@@ -20,9 +21,11 @@ public class AuthController {
         this.service=service;this.secureCookie=secureCookie;
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="Register a student account",security={})
     @PostMapping("/auth/register") @ResponseStatus(HttpStatus.CREATED)
     public void register(@Valid @RequestBody Signup input) { service.register(input.profile(),input.password()); }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="Authenticate an account",security={})
     @PostMapping("/auth/login")
     public ResponseEntity<?> login(@Valid @RequestBody Credentials input,
         @RequestHeader(name="X-Portal-Client",defaultValue="browser") String client) {
@@ -33,12 +36,14 @@ public class AuthController {
             .body(new Identity(login.email(),login.role()));
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="Read the current account identity")
     @GetMapping("/auth/me")
     public Identity me(Authentication auth) {
         var authority=auth.getAuthorities().stream().findFirst().orElseThrow();
         return new Identity(auth.getName(),authority.getAuthority().substring(5));
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="Clear the browser session",security={})
     @PostMapping("/auth/logout")
     public ResponseEntity<Void> logout() {
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE,cookie("",Duration.ZERO)).build();

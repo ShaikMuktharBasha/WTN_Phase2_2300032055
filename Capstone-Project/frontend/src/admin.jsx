@@ -126,7 +126,7 @@ export function Profile(){
   const kind=user.role==='FACULTY'?'faculty':'students';
   const record=useApi('/'+kind+'/'+(id||'me'));
   const departments=useApi('/departments');
-  const history=useApi(id&&user.role==='ADMIN'?'/results/students/'+id:null);
+  const history=useApi(user.role==='STUDENT'?'/results/me':id&&user.role==='ADMIN'?'/results/students/'+id:null);
   const [edit,setEdit]=useState(false);
   const toast=useToast();
   return <Page title="Profile" description="Academic identity and contact information.">
@@ -139,7 +139,7 @@ export function Profile(){
           <dt>Semester</dt><dd>{person.semester}</dd><dt>Gender</dt><dd>{person.gender}</dd><dt>Phone</dt><dd>{person.phone||'—'}</dd>
           <dt>Address</dt><dd>{person.address?.line||'—'}</dd></>}</dl>}
     </Panel>}</Remote>
-    {id&&user.role==='ADMIN'&&<Panel title="Academic history"><Remote resource={history}>{data=><DataTable search={false}
-      rows={data.semesters.flatMap(semester=>semester.results)} columns={[col('semester','Semester'),col('courseCode','Course'),col('percentage','Percentage'),col('grade','Grade')]}/>}</Remote></Panel>}
+    {(user.role==='STUDENT'||(id&&user.role==='ADMIN'))&&<Panel title="Published academic history"><Remote resource={history}>{data=><DataTable search={false}
+      rows={data.semesters.flatMap(semester=>semester.results)} columns={[col('semester','Semester'),col('courseCode','Course'),col('total','Marks'),col('percentage','Percentage'),col('grade','Grade')]}/>}</Remote></Panel>}
   </Page>;
 }

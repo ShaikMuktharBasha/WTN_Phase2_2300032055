@@ -11,40 +11,48 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name="Faculty",description="Faculty profiles, provisioning and assigned courses")
 @RestController
 public class FacultyController {
     private final FacultyService service;
     public FacultyController(FacultyService service) { this.service=service; }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="GET /faculty")
     @GetMapping("/faculty") @PreAuthorize("hasRole('ADMIN')")
     public List<Faculty> all() { return service.all(); }
 
-    @GetMapping("/faculty/{id}")
+    @io.swagger.v3.oas.annotations.Operation(summary="GET /faculty/{id}")
+    @GetMapping("/faculty/{id}") @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
     public Faculty get(@PathVariable long id,Authentication auth) {
         var person=service.get(id);
         Access.ownerOrAdmin(auth,person.email);
         return person;
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="GET /faculty/me")
     @GetMapping("/faculty/me") @PreAuthorize("hasRole('FACULTY')")
     public Faculty me(Authentication auth) { return service.byEmail(auth.getName()); }
 
-    @GetMapping("/faculty/{id}/courses")
+    @io.swagger.v3.oas.annotations.Operation(summary="GET /faculty/{id}/courses")
+    @GetMapping("/faculty/{id}/courses") @PreAuthorize("hasAnyRole('ADMIN','FACULTY')")
     public List<CourseReference> assigned(@PathVariable long id,Authentication auth) {
         Access.ownerOrAdmin(auth,service.get(id).email);
         return service.assigned(id);
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="POST /faculty")
     @PostMapping("/faculty") @ResponseStatus(HttpStatus.CREATED) @PreAuthorize("hasRole('ADMIN')")
     public Faculty add(@Valid @RequestBody NewFaculty input) {
         return service.create(input.name(),input.designation(),input.departmentId(),input.email(),input.password());
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="PUT /faculty/{id}")
     @PutMapping("/faculty/{id}") @PreAuthorize("hasRole('ADMIN')")
     public Faculty update(@PathVariable long id,@Valid @RequestBody Profile input) {
         return service.update(id,input.name(),input.designation(),input.departmentId());
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="DELETE /faculty/{id}")
     @DeleteMapping("/faculty/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable long id) { service.delete(id); }
 

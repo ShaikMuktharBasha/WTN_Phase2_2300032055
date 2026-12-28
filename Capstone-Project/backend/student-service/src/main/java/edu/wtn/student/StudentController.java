@@ -12,11 +12,13 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name="Students",description="Student directory, profiles and a discovery-backed course catalogue")
 @RestController
 public class StudentController {
     private final StudentService service;
     public StudentController(StudentService service) { this.service=service; }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="GET /students")
     @GetMapping("/students") @PreAuthorize("hasRole('ADMIN')")
     public PagedModel<Student> students(@RequestParam(defaultValue="") String query,@RequestParam(required=false) Long department,
         @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,
@@ -24,30 +26,37 @@ public class StudentController {
         return new PagedModel<>(service.search(query,department,page,size,sort,direction));
     }
 
-    @GetMapping("/students/{id}")
+    @io.swagger.v3.oas.annotations.Operation(summary="GET /students/{id}")
+    @GetMapping("/students/{id}") @PreAuthorize("hasAnyRole('ADMIN','STUDENT')")
     public Student student(@PathVariable long id,Authentication auth) {
         var value=service.get(id);
         Access.ownerOrAdmin(auth,value.email);
         return value;
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="POST /students")
     @PostMapping("/students") @ResponseStatus(HttpStatus.CREATED) @PreAuthorize("hasRole('ADMIN')")
     public Student create(@Valid @RequestBody Registration input) { return service.create(input,false); }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="PUT /students/{id}")
     @PutMapping("/students/{id}") @PreAuthorize("hasRole('ADMIN')")
     public Student update(@PathVariable long id,@Valid @RequestBody Registration input) { return service.update(id,input); }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="DELETE /students/{id}")
     @DeleteMapping("/students/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable long id) { service.delete(id); }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="Read or edit your student profile")
     @GetMapping("/students/me") @PreAuthorize("hasRole('STUDENT')")
     public Student me(Authentication auth) { return service.byEmail(auth.getName()); }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="Read or edit your student profile")
     @PutMapping("/students/me") @PreAuthorize("hasRole('STUDENT')")
     public Student profile(@Valid @RequestBody Profile input,Authentication auth) {
         return service.profile(auth.getName(),input.studentName(),input.gender(),input.phone(),input.address());
     }
 
+    @io.swagger.v3.oas.annotations.Operation(summary="Read the course catalogue through discovery")
     @GetMapping("/students/catalogue")
     public List<CourseReference> catalogue() { return service.catalogue(); }
 
