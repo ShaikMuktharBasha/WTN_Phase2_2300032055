@@ -1,44 +1,46 @@
 # Implementation checklist
 
-- [ ] Day-01-Spring-REST
-- [ ] Day-02-Spring-Data-JPA
-- [ ] Day-03-JPA-Advanced
-- [ ] Day-04-Exception-Handling
-- [ ] Day-05-Spring-Testing
-- [ ] Day-06-OpenAPI-Swagger
-- [ ] Day-07-Monolithic-Architecture
-- [ ] Day-08-Microservices
-- [ ] Day-09-Eureka-OpenFeign
-- [ ] Day-10-Spring-Cloud-Gateway
-- [ ] Day-11-Resilience4J
-- [ ] Day-12-Apache-Kafka
-- [ ] Day-13-GenAI-Backend
-- [ ] Day-14-React-Setup
-- [ ] Day-15-React-Components
-- [ ] Day-16-React-Props-State
-- [ ] Day-17-React-Events-Refs-Lifecycle
-- [ ] Day-18-React-Forms
-- [ ] Day-19-React-HOC-Render-Props
-- [ ] Day-20-React-Context-Router
-- [ ] Day-21-React-Routing-NodeJS
-- [ ] Day-22-React-Backend-Integration
-- [ ] Day-23-React-Mini-Project
-- [ ] Day-24-TypeScript
-- [ ] Day-25-Angular-CLI
-- [ ] Day-26-Angular-Data-Binding
-- [ ] Day-27-Angular-Directives-Pipes
-- [ ] Day-28-Angular-Component-Communication
-- [ ] Day-29-Angular-Lifecycle
-- [ ] Day-30-Angular-Services-DI
-- [ ] Day-31-Angular-Routing-REST
-- [ ] Day-32-Angular-Forms
-- [ ] Day-33-Angular-Material
+- [x] Day-01-Spring-REST
+- [x] Day-02-Spring-Data-JPA
+- [x] Day-03-JPA-Advanced
+- [x] Day-04-Exception-Handling
+- [x] Day-05-Spring-Testing
+- [x] Day-06-OpenAPI-Swagger
+- [x] Day-07-Monolithic-Architecture
+- [x] Day-08-Microservices
+- [x] Day-09-Eureka-OpenFeign
+- [x] Day-10-Spring-Cloud-Gateway
+- [x] Day-11-Resilience4J
+- [x] Day-12-Apache-Kafka
+- [x] Day-13-GenAI-Backend
+- [x] Day-14-React-Setup
+- [x] Day-15-React-Components
+- [x] Day-16-React-Props-State
+- [x] Day-17-React-Events-Refs-Lifecycle
+- [x] Day-18-React-Forms
+- [x] Day-19-React-HOC-Render-Props
+- [x] Day-20-React-Context-Router
+- [x] Day-21-React-Routing-NodeJS
+- [x] Day-22-React-Backend-Integration
+- [x] Day-23-React-Mini-Project
+- [x] Day-24-TypeScript
+- [x] Day-25-Angular-CLI
+- [x] Day-26-Angular-Data-Binding
+- [x] Day-27-Angular-Directives-Pipes
+- [x] Day-28-Angular-Component-Communication
+- [x] Day-29-Angular-Lifecycle
+- [x] Day-30-Angular-Services-DI
+- [x] Day-31-Angular-Routing-REST
+- [x] Day-32-Angular-Forms
+- [x] Day-33-Angular-Material
 
 ## Capstone
 
-- [ ] Databases and domain services
-- [ ] Security, discovery, gateway, events and resilience
-- [ ] Integrated role-specific portal
-- [ ] Automated and end-to-end verification
-- [ ] Documentation, test evidence and demonstration
-- [ ] Git history and publication
+- [x] Databases and domain services
+- [x] Security, discovery, gateway, events and resilience
+- [x] Integrated role-specific portal
+- [x] Automated and end-to-end verification
+- [x] Architecture, API docs, Postman workflow, test report and demonstration script
+- [x] Capstone browser screenshots
+- [x] Local Git history on main with 33 individual lab commits and staged capstone commits
+- [ ] GitHub publication (GitHub CLI unavailable on the verification host)

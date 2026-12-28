@@ -35,7 +35,7 @@ function Directory({title,description,url,fields,columns,makeInitial=row=>row,se
 export function Departments(){
   return <Directory title="Departments" description="Organize the academic catalogue by department." url="/departments"
     columns={[col('code','Code'),col('name','Department')]}
-    fields={()=>[{name:'code',label:'Department code',pattern:'[A-Za-z0-9\-]{2,16}'},{name:'name',label:'Department name',maxLength:100}]}/>;
+    fields={()=>[{name:'code',label:'Department code',pattern:'[A-Za-z0-9\\-]{2,16}'},{name:'name',label:'Department name',maxLength:100}]}/>;
 }
 
 export function Courses(){
@@ -50,7 +50,7 @@ export function Courses(){
       makeInitial={row=>row.id?{code:row.code,name:row.name,departmentId:row.department.id,semester:row.semester,credits:row.credits,
         capacity:row.capacity,facultyId:row.facultyId,available:row.available}:{semester:1,credits:4,capacity:40,available:true}}
       serialize={value=>({...value,facultyId:value.facultyId||null})}
-      fields={()=>[{name:'code',label:'Course code',pattern:'[A-Za-z0-9\-]{2,20}'},{name:'name',label:'Course name',maxLength:100},
+      fields={()=>[{name:'code',label:'Course code',pattern:'[A-Za-z0-9\\-]{2,20}'},{name:'name',label:'Course name',maxLength:100},
         {name:'departmentId',label:'Department',type:'number',options:options(dept)},{name:'facultyId',label:'Assigned faculty',type:'number',required:false,options:options(people)},
         {name:'semester',label:'Semester',type:'number',min:1,max:12},{name:'credits',label:'Credits',type:'number',min:1,max:30},
         {name:'capacity',label:'Capacity',type:'number',min:1,max:1000},{name:'available',label:'Available for enrollment',type:'checkbox'}]}/>

@@ -68,7 +68,7 @@ export function Login(){
 
 export const studentFields=departments=>[
   {name:'studentName',label:'Full name',maxLength:100},
-  {name:'rollNumber',label:'Roll number',pattern:'[A-Za-z0-9\-]{4,24}',help:'4–24 letters, digits or hyphens'},
+  {name:'rollNumber',label:'Roll number',pattern:'[A-Za-z0-9\\-]{4,24}',help:'4–24 letters, digits or hyphens'},
   {name:'email',label:'Email',type:'email',maxLength:254},
   {name:'gender',label:'Gender',options:['Female','Male','Non-binary','Prefer not to say'].map(value=>({label:value,value}))},
   {name:'departmentId',label:'Department',type:'number',options:options(departments)},

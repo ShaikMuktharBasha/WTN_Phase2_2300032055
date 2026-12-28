@@ -1,0 +1,62 @@
+# Student Management System
+
+A university portal for maintaining student and faculty records, registering for courses, tracking attendance, and publishing and sharing examination results. Students see their own academic records. Faculty manage assigned courses. Administrators maintain the catalogue and view institutional reports.
+
+## Docker on Windows
+
+Install Docker Desktop with Linux containers and open a VS Code PowerShell terminal in this directory. Copy .env.example to .env and set the database passwords. The following PowerShell commands generate independent local keys. Paste their output into JWT_SECRET and INTERNAL_SECRET in .env.
+
+    [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+    [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+
+Use PowerShell 7 for those key-generation commands.
+
+    docker compose up --build
+
+Open the [student portal](http://localhost:5173) once Eureka shows all six business services at [localhost:8761](http://localhost:8761). The gateway is on [localhost:8080](http://localhost:8080). The default browser origin is http://localhost:5173. The example enables sample accounts only for local use. Change or remove them for any shared deployment.
+
+| Role | Local demo email |
+| --- | --- |
+| Administrator | admin@talentnext.test |
+| Faculty | faculty@talentnext.test |
+| Student | student@talentnext.test |
+
+The example demo password is Practice-2026!. The seeded student can enroll in CS101. The seeded faculty member is already assigned to CS101. Public registration creates student accounts. Set PORTAL_COOKIE_SECURE=true behind HTTPS. Browser sessions expire after 30 minutes by default. Logout clears the session cookie.
+
+## Run without Docker
+
+Install Java 17+, Maven, Node 22, MySQL 8 and Kafka 3.9. Start MySQL and Kafka locally, with Kafka listening on 9092, and create the six schemas using database/00-schemas.sql. Give each business service its own schema-limited database account. Use a new development database if enabling the demo seed.
+
+Copy the sample environment file and set values as above. In PowerShell, run the following commands in the capstone directory:
+
+    mvn -f backend/pom.xml verify
+    . .\documentation\load-local-env.ps1
+
+Start each generated JAR in a separate terminal. On Windows, build from a separate directory or stop a service before rebuilding its in-use JAR. Load the same environment file in each terminal and set MYSQL_USER for the service's schema.
+
+    java -jar backend/eureka-server/target/eureka-server-1.0.0.jar
+    java -jar backend/api-gateway/target/api-gateway-1.0.0.jar
+
+The business module names are auth-service, student-service, course-service, faculty-service, attendance-service and result-service. Start them after Eureka. For example:
+
+    $env:MYSQL_USER = 'portal_student'
+    java -jar backend/student-service/target/student-service-1.0.0.jar
+
+For the frontend:
+
+    cd frontend
+    npm ci
+    npm run dev
+
+For a production frontend bundle use npm run build. The Vite and Nginx proxies send /api requests through the gateway, including HTTP-only session cookies.
+
+## Verification and submission
+
+- [API guide](documentation/API.md)
+- [Architecture, ER diagram and academic rules](documentation/ARCHITECTURE.md)
+- [Database initialization and sample records](documentation/seed-database.md)
+- [Demonstration and recording script](documentation/DEMO.md)
+- [Test execution report](documentation/TESTS.md)
+- [Browser screenshots](screenshots/)
+- [GenAI-assisted development](documentation/GENAI.md)
+- [Postman collection](postman/portal.postman_collection.json) and [local environment](postman/local.postman_environment.json)
