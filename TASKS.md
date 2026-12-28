@@ -43,4 +43,4 @@
 - [x] Architecture, API docs, Postman workflow, test report and demonstration script
 - [x] Capstone browser screenshots
 - [x] Local Git history on main with 33 individual lab commits and staged capstone commits
-- [ ] GitHub publication (GitHub CLI unavailable on the verification host)
+- [x] GitHub publication to [wipro-capstone](https://github.com/ShaikMuktharBasha/wipro-capstone)
