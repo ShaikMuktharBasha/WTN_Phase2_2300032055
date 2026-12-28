@@ -12,3 +12,7 @@ dist/
 *.pem
 *.key
 coverage/
+.maven-cache/
+.npm-cache/
+wtn-validation-pom.xml
+.local-runtime/
