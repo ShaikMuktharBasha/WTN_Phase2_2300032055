@@ -1,6 +1,6 @@
 # Wipro TalentNext Full Stack Practice
 
-[GitHub repository](https://github.com/ShaikMuktharBasha/wipro-capstone)
+[GitHub repository](https://github.com/ShaikMuktharBasha/WTN_Phase2_2300032055)
 
 33 student-management practicals and a Student Management System capstone. Each practical includes source, configuration and local execution instructions. See the [requirements](REQUIREMENTS.md) and [implementation checklist](TASKS.md).
 

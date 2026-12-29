@@ -43,4 +43,4 @@
 - [x] Architecture, API docs, Postman workflow, test report and demonstration script
 - [x] Capstone browser screenshots
 - [x] Local Git history on main with 33 individual lab commits and staged capstone commits
-- [x] GitHub publication to [wipro-capstone](https://github.com/ShaikMuktharBasha/wipro-capstone)
+- [x] GitHub publication to [WTN_Phase2_2300032055](https://github.com/ShaikMuktharBasha/WTN_Phase2_2300032055)
