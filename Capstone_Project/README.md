@@ -50,6 +50,14 @@ For the frontend:
 
 For a production frontend bundle use npm run build. The Vite and Nginx proxies send /api requests through the gateway, including HTTP-only session cookies.
 
+## Deploy the frontend to Vercel
+
+Import the GitHub repository and set the Vercel root directory to `Capstone_Project/Frontend`. Select the Vite preset. Use `wtn-student-portal-2300032055` as the project name if available.
+
+The React portal calls relative `/api` URLs. Deploy the Spring gateway and its supporting services separately and give the gateway a public HTTPS origin. Add a rewrite from `/api/:path*` to `https://<gateway-host>/api/:path*` before the React rewrite in `Frontend/vercel.json`. Set `FRONTEND_ORIGIN` on Gateway and enable `PORTAL_COOKIE_SECURE=true` on AuthService. Keep database, Kafka, discovery and business services on the backend network. Leave demo seeding disabled for public deployments.
+
+Verify the deployed login page, direct navigation to a React route, and an authenticated API request through the Vercel domain.
+
 ## Verification and submission
 
 - [API guide](documentation/API.md)
