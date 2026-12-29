@@ -73,6 +73,7 @@ services:
       eureka-server: {condition: service_healthy}
     environment:
       EUREKA_URL: http://eureka-server:8761/eureka/
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
     ports: ["127.0.0.1:8080:8080"]
     healthcheck:
       test: ["CMD","curl","-fsS","http://localhost:8080/actuator/health"]

@@ -56,6 +56,10 @@ Import the GitHub repository and set the Vercel root directory to `Capstone_Proj
 
 The React portal calls relative `/api` URLs. Deploy the Spring gateway and its supporting services separately and give the gateway a public HTTPS origin. Add a rewrite from `/api/:path*` to `https://<gateway-host>/api/:path*` before the React rewrite in `Frontend/vercel.json`. Set `FRONTEND_ORIGIN` on Gateway and enable `PORTAL_COOKIE_SECURE=true` on AuthService. Keep database, Kafka, discovery and business services on the backend network. Leave demo seeding disabled for public deployments.
 
+For a hosted Compose stack, set `FRONTEND_ORIGIN=https://wtn-student-portal-2300032055.vercel.app` and `PORTAL_COOKIE_SECURE=true` in the server's `.env`. Set `PORTAL_DEMO_SEED=false` and leave the demo faculty and student emails empty. To create the first administrator on a fresh database, set `DEMO_ADMIN_EMAIL` to the administrator's email and `DEMO_PASSWORD` to a new private password. Store these values on the backend host only.
+
+Use `docker compose up -d --build api-gateway auth-service student-service faculty-service course-service attendance-service result-service` to start the backend and its Compose dependencies without launching the local frontend. Terminate HTTPS at a reverse proxy and forward the gateway's `/api/` routes. Preserve MySQL and Kafka volumes across deployments.
+
 Verify the deployed login page, direct navigation to a React route, and an authenticated API request through the Vercel domain.
 
 ## Verification and submission
