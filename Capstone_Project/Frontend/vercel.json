@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "https://wtn-capstone-demo-2300032055.onrender.com/api/:path*"
+    },
+    {
       "source": "/((?!api/|api$).*)",
       "destination": "/index.html"
     }

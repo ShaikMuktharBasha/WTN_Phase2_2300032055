@@ -10,6 +10,12 @@ Set JDBC_DATABASE_URL to a JDBC URL with TLS enabled, DATABASE_USERNAME and DATA
 
 Students use the registration link to create their own demo account. The server seeds a Computer Science department and a semester-one course. To bootstrap an administrator, set DEMO_ADMIN_EMAIL and DEMO_PASSWORD to a private email and a new strong password before deploying. Omit the faculty and student bootstrap settings so shared demo passwords do not reach the public instance.
 
+## Hosted demo
+
+The [Vercel portal](https://wtn-student-portal-2300032055.vercel.app/login) sends its API requests to the [free Render service](https://dashboard.render.com/web/srv-dcpjjdm8bjmc73equ2a0). The demo uses a separate free Neon Postgres project in Singapore. The original capstone microservices and their local data are separate from this deployment.
+
+A first request after inactivity may need time to wake the free service. Student registration is available in the portal. The administrator password is stored as DEMO_PASSWORD in the Render service settings.
+
 ## Verify
 
 Build with mvn -f Capstone_Project/Render_Demo/pom.xml package. Check the service's health endpoint, then register, sign in and read the student profile through the Vercel URL. Use fictitious student information for this demo.
