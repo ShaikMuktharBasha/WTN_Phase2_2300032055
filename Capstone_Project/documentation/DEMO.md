@@ -9,4 +9,4 @@
 7. Send GET /api/students/catalogue as an authenticated user. Stop the course service and repeat four times. Show HTTP 503 and the circuit breaker events at http://localhost:8081/actuator/circuitbreakerevents using the admin token. Restart CourseService, wait for it to register and for the cooldown, then send two successful requests. Show OPEN, HALF_OPEN and CLOSED.
 8. Show the MySQL records before and after a service restart, the test output, and the project repository. End with the demonstration setup and startup command.
 
-To repeat the workflow without a browser, set DEMO_PASSWORD and run python documentation/smoke.py from Capstone-Project. It creates uniquely named records and waits for the notification consumer to process all four event types.
+To repeat the workflow without a browser, set DEMO_PASSWORD and run python documentation/smoke.py from Capstone_Project. It creates uniquely named records and waits for the notification consumer to process all four event types.

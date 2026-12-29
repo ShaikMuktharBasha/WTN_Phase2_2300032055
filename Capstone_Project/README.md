@@ -29,22 +29,22 @@ Install Java 17+, Maven, Node 22, MySQL 8 and Kafka 3.9. Start MySQL and Kafka l
 
 Copy the sample environment file and set values as above. In PowerShell, run the following commands in the capstone directory:
 
-    mvn -f backend/pom.xml verify
+    mvn -f Backend/pom.xml verify
     . .\documentation\load-local-env.ps1
 
 Start each generated JAR in a separate terminal. On Windows, build from a separate directory or stop a service before rebuilding its in-use JAR. Load the same environment file in each terminal and set MYSQL_USER for the service's schema.
 
-    java -jar backend/eureka-server/target/eureka-server-1.0.0.jar
-    java -jar backend/api-gateway/target/api-gateway-1.0.0.jar
+    java -jar Backend/eureka-server/target/eureka-server-1.0.0.jar
+    java -jar Backend/api-gateway/target/api-gateway-1.0.0.jar
 
 The business module names are auth-service, student-service, course-service, faculty-service, attendance-service and result-service. Start them after Eureka. For example:
 
     $env:MYSQL_USER = 'portal_student'
-    java -jar backend/student-service/target/student-service-1.0.0.jar
+    java -jar Backend/student-service/target/student-service-1.0.0.jar
 
 For the frontend:
 
-    cd frontend
+    cd Frontend
     npm ci
     npm run dev
 
