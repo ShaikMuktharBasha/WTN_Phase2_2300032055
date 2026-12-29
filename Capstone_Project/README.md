@@ -62,6 +62,10 @@ Use `docker compose up -d --build api-gateway auth-service student-service facul
 
 Verify the deployed login page, direct navigation to a React route, and an authenticated API request through the Vercel domain.
 
+## Free Render demo
+
+The [Render demo](Render_Demo/README.md) runs the capstone API in one Spring process using an isolated Postgres database. It shares the frontend and capstone domain code with the microservices edition.
+
 ## Verification and submission
 
 - [API guide](documentation/API.md)

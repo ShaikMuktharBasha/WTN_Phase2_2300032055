@@ -2,7 +2,7 @@ import axios from 'axios';
 
 export const api=axios.create({
   baseURL:'/api',
-  timeout:12000,
+  timeout:import.meta.env.PROD ? 75000 : 12000,
   headers:{'X-Portal-Request':'same-origin'},
 });
 

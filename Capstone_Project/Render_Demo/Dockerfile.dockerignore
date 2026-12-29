@@ -1,0 +1,8 @@
+**
+!Backend/
+!Backend/**
+!Render_Demo/
+!Render_Demo/**
+**/target/
+**/.env*
+**/*.log
