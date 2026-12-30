@@ -50,7 +50,7 @@ docker compose up --build
 
 ### Local demo logins
 
-With `PORTAL_DEMO_SEED=true` (the default in `.env.example`), use these accounts at [the local sign-in page](http://localhost:5173/login).
+**Docker Compose only.** These accounts are created in your local database when `PORTAL_DEMO_SEED=true` (the default in `.env.example`). Use them at [localhost:5173/login](http://localhost:5173/login). On [Vercel](https://wtn-student-portal-2300032055.vercel.app/login), register or use Google for student access. Ask the repository owner privately for hosted Admin or Faculty access.
 
 | Role | Email | Password |
 | --- | --- | --- |
