@@ -3,9 +3,9 @@ import {useAuth} from './auth';
 import {Brand} from './brand';
 
 const roles = [
-  {title:'Students', symbol:'↗', color:'peach', description:'Enroll in courses, track attendance, and see published results.'},
-  {title:'Faculty', symbol:'✦', color:'lilac', description:'View rosters, record attendance, and publish results.'},
-  {title:'Administrators', symbol:'◈', color:'sand', description:'Manage academic records and review institutional reports.'},
+  {title:'Students', symbol:'↗', color:'peach', description:'Enroll, track attendance, and view results.'},
+  {title:'Faculty', symbol:'✦', color:'lilac', description:'View rosters, take attendance, and publish results.'},
+  {title:'Administrators', symbol:'◈', color:'sand', description:'Manage records and review reports.'},
 ];
 
 export function Landing(){
@@ -28,7 +28,7 @@ export function Landing(){
         <div className="hero-copy">
           <p className="eyebrow"><span aria-hidden="true"/> Academic portal</p>
           <h1>Campus life,<br/><em>connected.</em></h1>
-          <p className="hero-description">Manage courses, attendance, and results in one place.</p>
+          <p className="hero-description">Courses, attendance, and results in one place.</p>
           <div className="hero-actions">
             <Link className="button" to={destination}>{user?'Open dashboard':'Enter the portal'} <span aria-hidden="true">↗</span></Link>
             {!user&&<Link className="text-link" to="/register">Register as a student <span aria-hidden="true">→</span></Link>}

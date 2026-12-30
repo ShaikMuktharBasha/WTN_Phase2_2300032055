@@ -193,12 +193,15 @@ dialog p { margin-top: .5rem; }
 @media (max-width: 590px) {
   .public-nav { min-height: 3.65rem; }
   .public-section-link { display: none; }
-  .landing-hero { grid-template-columns: 1fr; gap: .85rem; padding-block: 1rem; }
-  .hero-copy h1 { font-size: clamp(2.65rem,min(10vw,8svh),4rem); }
+  .landing-hero { grid-template-columns: 1fr; gap: .65rem; padding-block: .8rem; }
+  .hero-copy h1 { font-size: clamp(2.25rem,9vw,3.1rem); }
   .hero-visual { border-top-left-radius: 3.15rem; }
-  .hero-visual img { height: clamp(7rem,21svh,12.5rem); }
+  .hero-visual img { height: clamp(5.25rem,15svh,10rem); }
+  .landing-access { padding-block: .75rem; }
+  .role-card p { font-size: .8rem; }
   .role-grid { grid-template-columns: 1fr; gap: .35rem; }
-  .role-card { align-items: center; padding: .44rem .65rem; }
+  .role-card { align-items: center; padding: .37rem .65rem; }
+  .public-footer { padding-block: .5rem; }
 }
 @media (min-width: 591px) and (max-width: 950px) {
   .hero-actions { column-gap: .7rem; }
