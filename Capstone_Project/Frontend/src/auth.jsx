@@ -1,4 +1,5 @@
 import {createContext,useContext,useEffect,useState} from 'react';
+import {ArrowLeft,BookOpen,CalendarCheck,ShieldCheck} from 'lucide-react';
 import {Link,Navigate,Outlet,useLocation,useNavigate} from 'react-router-dom';
 import {Brand} from './brand';
 import {GoogleSignIn} from './google';
@@ -66,11 +67,17 @@ function Gate({title,prompt,to,link,children,registration=false,headingAction}){
     <aside className="entry-brand">
       <Brand/>
       <div className="entry-story">
-        <h2>Make the most of<br/><em>your semester.</em></h2>
+        <h2>Your academic workspace</h2>
+        <p>Course activity, academic records, and reporting for your role.</p>
+        <ul className="entry-benefits">
+          <li><BookOpen size={20} aria-hidden="true"/> Course enrollment and rosters</li>
+          <li><CalendarCheck size={20} aria-hidden="true"/> Attendance and semester results</li>
+          <li><ShieldCheck size={20} aria-hidden="true"/> Role-based access</li>
+        </ul>
       </div>
     </aside>
     <section className="entry-form">
-      <Link className="entry-home" to="/"><span aria-hidden="true">←</span> Portal home</Link>
+      <Link className="entry-home" to="/"><ArrowLeft size={16} aria-hidden="true"/> Portal home</Link>
       <div className="entry-card">
         <div className="entry-heading"><h1>{title}</h1>{headingAction}</div>{children}{link&&<p className="entry-switch">{prompt} <Link to={to}>{link}</Link></p>}
       </div>

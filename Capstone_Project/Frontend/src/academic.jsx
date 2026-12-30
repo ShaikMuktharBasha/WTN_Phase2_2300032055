@@ -1,8 +1,10 @@
 import {useState} from 'react';
 import {Link} from 'react-router-dom';
+import {ArrowUpRight,Bell,BookOpen,Building2,CalendarCheck,ClipboardList,FileCheck,GraduationCap,
+  MailPlus,Pencil,Send,Users} from 'lucide-react';
 import {api,downloadReport,errorMessage} from './api';
 import {useAuth} from './auth';
-import {Bars,Confirm,DataTable,Editor,Field,Metric,Page,Panel,Pill,Remote,options,useApi,useToast} from './ui';
+import {Bars,Confirm,DataTable,Editor,Field,Menu,Metric,Page,Panel,Pill,QuickLinks,Remote,State,options,useApi,useToast} from './ui';
 
 const col=(key,label)=>({key,label});
 const courseLabel=course=>course.code+' · '+course.name;
@@ -44,7 +46,7 @@ export function Enrollment(){
     <Panel title="Available courses"><Remote resource={eligible}>{rows=><DataTable rows={rows.filter(row=>!ids.has(row.id))} columns={[
       col('code','Code'),col('name','Course'),col('credits','Credits'),col('semester','Semester'),
       {key:'actions',label:'Actions',render:course=><button onClick={()=>setPending({drop:false,course})}>Enroll</button>} ]}/>}</Remote></Panel>
-    {pending&&<Confirm message={(pending.drop?'Drop ':'Enroll in ')+pending.course.name+'?'} onCancel={()=>setPending(null)} onConfirm={apply} busy={busy}/>}
+    {pending&&<Confirm destructive={pending.drop} message={(pending.drop?'Drop ':'Enroll in ')+pending.course.name+'?'} onCancel={()=>setPending(null)} onConfirm={apply} busy={busy}/>}
   </Page>;
 }
 
@@ -106,8 +108,9 @@ export function StaffAcademic({kind='marks'}){
     {key:'status',label:'Status',render:row=><Pill tone={row.status==='ABSENT'?'bad':row.status==='LATE'?'warn':'good'}>{row.status}</Pill>}]:
     [col('internalMarks','Internal'),col('externalMarks','External'),col('total','Total'),col('grade','Grade'),
       {key:'published',label:'Status',value:row=>row.published?'Published':'Draft',render:row=><Pill tone={row.published?'good':'warn'}>{row.published?'Published':'Draft'}</Pill>}]),
-    {key:'actions',label:'Actions',render:row=>!row.published&&<div className="actions"><button className="quiet" onClick={()=>setEditing(row)}>Edit</button>
-      {!attendance&&<button className="quiet" onClick={()=>setPublishing(row)}>Publish</button>}</div>}];
+    {key:'actions',label:'Actions',render:row=>!row.published&&<Menu className="row-menu" label={'Actions for '+getName(row)}>
+      <button type="button" onClick={()=>setEditing(row)}><Pencil size={15}/> Edit</button>
+      {!attendance&&<button type="button" onClick={()=>setPublishing(row)}><Send size={15}/> Publish</button>}</Menu>}];
   return <Page title={attendance?'Attendance management':'Marks management'}
     description={attendance?'Record and correct date-wise attendance.':'Enter internal and external marks and publish completed results.'}>
     <Panel title="Course selection"><Remote resource={courses}>{rows=><div className="filters">
@@ -127,7 +130,7 @@ export function StaffAcademic({kind='marks'}){
     {error&&<p role="alert" className="state error">{error}</p>}
     {course?<Panel title={attendance?'Session records':'Course marks'}><Remote resource={entries}>{rows=><DataTable rows={rows} columns={columns}/>}</Remote></Panel>
       :<p className="state">Choose a course to view records.</p>}
-    {publishing&&<Confirm message={'Publish the result for '+getName(publishing)+'?'} onCancel={()=>setPublishing(null)} onConfirm={publish} busy={busy}/>}
+    {publishing&&<Confirm destructive={false} message={'Publish the result for '+getName(publishing)+'?'} onCancel={()=>setPublishing(null)} onConfirm={publish} busy={busy}/>}
   </Page>;
 }
 
@@ -218,9 +221,9 @@ export function Notifications(){
   return <Page title="Notifications" description="Updates about enrollment, attendance and results.">
     {error&&<p role="alert" className="state error">{error}</p>}
     <Panel title="Inbox"><Remote resource={resource}>{rows=>rows.length?<ul className="inbox">{rows.map(row=><li key={row.id}>
-      <div><strong>{row.message}</strong><small>{new Date(row.createdAt).toLocaleString()}</small></div>
+      <div className="inbox-message"><span className="feature-icon"><Bell size={16} aria-hidden="true"/></span><div><strong>{row.message}</strong><small>{new Date(row.createdAt).toLocaleString()}</small></div></div>
       {row.seen?<Pill>Read</Pill>:<button className="secondary" onClick={()=>read(row.id)}>Mark as read</button>}
-    </li>)}</ul>:<p className="state">You have no notifications.</p>}</Remote></Panel>
+    </li>)}</ul>:<State message="You have no notifications."/>}</Remote></Panel>
   </Page>;
 }
 
@@ -237,40 +240,91 @@ function AdminDashboard(){
   const analytics=useApi('/reports/departments');
   const departments=useApi('/departments');
   const label=id=>departments.data?.find(item=>item.id===id)?.name??'Department '+id;
-  return <Page overview title="Admin dashboard" description="Academic operations across your institution." actions={<Link className="button" to="/students">Student directory</Link>}>
-    <div className="metrics"><Remote resource={students}>{data=><Metric label="Students" value={data.page.totalElements}/>}</Remote>
-      <Remote resource={courses}>{data=><Metric label="Courses" value={data.length}/>}</Remote>
-      <Remote resource={faculty}>{data=><Metric label="Faculty" value={data.length}/>}</Remote></div>
-    <Panel title="Average published score"><Remote resource={analytics}>{rows=><Bars items={rows.map(row=>({label:label(row.departmentId),value:row.averagePercentage}))}/>}</Remote></Panel>
+  return <Page overview title="Admin dashboard" description="Academic operations across your institution."
+    actions={<Link className="button" to="/students">Student directory <ArrowUpRight size={16}/></Link>}>
+    <div className="metrics">
+      <Remote resource={students}>{data=><Metric label="Students" value={data.page.totalElements} icon={GraduationCap}/>}</Remote>
+      <Remote resource={courses}>{data=><Metric label="Courses" value={data.length} icon={BookOpen}/>}</Remote>
+      <Remote resource={faculty}>{data=><Metric label="Faculty" value={data.length} icon={Users}/>}</Remote>
+      <Remote resource={departments}>{data=><Metric label="Departments" value={data.length} icon={Building2}/>}</Remote>
+    </div>
+    <div className="dashboard-grid">
+      <Panel title="Department performance" actions={<span className="chart-legend">Average published score</span>}>
+        <Remote resource={analytics}>{rows=><Bars items={rows.map(row=>({label:label(row.departmentId),value:row.averagePercentage}))}
+          empty="Department performance appears after grades are published."/>}</Remote>
+      </Panel>
+      <Panel title="Management shortcuts"><QuickLinks items={[
+        ['Manage departments','/departments',Building2],['Manage courses','/courses',BookOpen],
+        ['Invite staff','/staff-invitations',MailPlus],['Institutional reports','/reports',FileCheck],
+      ]}/></Panel>
+    </div>
   </Page>;
 }
+
 function FacultyDashboard(){
   const profile=useApi('/faculty/me');
   const courses=useApi(profile.data?'/faculty/'+profile.data.id+'/courses':null);
   return <Page overview title="Faculty dashboard" description={profile.data?'Welcome, '+profile.data.name+'.':'Manage your courses and academic records.'}
-    actions={<Link className="button" to="/assigned-courses">View rosters</Link>}>
+    actions={<Link className="button" to="/assigned-courses">View rosters <ArrowUpRight size={16}/></Link>}>
     {profile.error&&<Remote resource={profile}>{()=>null}</Remote>}
-    <Panel title="Assigned courses"><Remote resource={courses}>{rows=><DataTable search={false} rows={rows} columns={[col('code','Code'),col('name','Course'),
-      col('semester','Semester'),col('credits','Credits')]}/>}</Remote></Panel>
-    <div className="actions"><Link className="button secondary" to="/attendance">Record attendance</Link><Link className="button secondary" to="/marks">Manage marks</Link></div>
+    <Remote resource={courses}>{rows=><FacultyCourseOverview courses={rows}/>}</Remote>
+    <div className="dashboard-grid">
+      <Panel title="Assigned courses"><Remote resource={courses}>{rows=><DataTable search={false} rows={rows}
+        empty="No courses are assigned yet." columns={[col('code','Code'),col('name','Course'),col('semester','Semester'),col('credits','Credits')]}/>}</Remote></Panel>
+      <Panel title="Quick actions"><QuickLinks items={[
+        ['Record attendance','/attendance',CalendarCheck],['Manage marks','/marks',ClipboardList],['Course reports','/reports',FileCheck],
+      ]}/></Panel>
+    </div>
   </Page>;
 }
+
+function FacultyCourseOverview({courses}){
+  const [selected,setSelected]=useState('');
+  const course=courses.find(item=>item.id===selected)??courses[0];
+  const roster=useApi(course?'/courses/'+course.id+'/students':null);
+  const attendance=useApi(course?'/attendance/courses/'+course.id:null);
+  return <>
+    <div className="metrics">
+      <Metric label="Assigned courses" value={courses.length} icon={BookOpen}/>
+      <Remote resource={roster}>{rows=><Metric label="Students in selected course" value={rows.length} icon={Users}/>}</Remote>
+      <Remote resource={attendance}>{rows=><Metric label="Recorded sessions" value={new Set(rows.map(row=>row.sessionDate)).size} icon={CalendarCheck}/>}</Remote>
+    </div>
+    {course&&<Panel title="Attendance summary" actions={<Field field={{name:'overviewCourse',label:'Course',type:'number',
+      options:courses.map(row=>({value:row.id,label:courseLabel(row)}))}} value={course.id} onChange={setSelected}/>}>
+      <Remote resource={attendance}>{rows=>rows.length?<Bars maximum={rows.length} suffix="" items={statusOptions.map(status=>({
+        label:status.label,value:rows.filter(row=>row.status===status.value).length,
+      }))}/>:<State message="No attendance entries for this course yet."/>}</Remote>
+    </Panel>}
+  </>;
+}
+
 function StudentDashboard(){
   const profile=useApi('/students/me');
   const enrollments=useApi('/enrollments/me');
   const attendance=useApi('/attendance/me');
   const results=useApi('/results/me');
   return <Page overview title="Student dashboard" description={profile.data?'Welcome, '+profile.data.studentName+'.':'Your academic overview.'}
-    actions={<Link className="button" to="/enrollment">Browse courses</Link>}>
+    actions={<Link className="button" to="/enrollment">Browse courses <ArrowUpRight size={16}/></Link>}>
     {profile.error&&<Remote resource={profile}>{()=>null}</Remote>}
-    <div className="metrics"><Remote resource={enrollments}>{rows=><Metric label="Active credits" value={rows.filter(row=>row.active).reduce((sum,row)=>sum+row.course.credits,0)}/>}</Remote>
-      <Remote resource={attendance}>{data=><Metric label="Attendance" value={data.overall.percentage+'%'} detail={data.overall.sessions+' sessions recorded'}/>}</Remote>
-      <Remote resource={results}>{data=><Metric label="Cumulative GPA" value={data.cgpa.toFixed(2)}/>}</Remote></div>
-    <Panel title="Attendance by course" actions={<Link to="/attendance">View history</Link>}>
-      <Remote resource={attendance}>{data=><Bars items={data.courses.map(row=>({label:row.courseCode,value:row.summary.percentage}))}/>}</Remote>
-    </Panel>
-    <Panel title="Semester performance" actions={<Link to="/results">View results</Link>}>
-      <Remote resource={results}>{data=><Bars maximum={10} suffix="" items={data.semesters.map(row=>({label:'Semester '+row.semester,value:row.sgpa}))}/>}</Remote>
-    </Panel>
+    <div className="metrics">
+      <Remote resource={enrollments}>{rows=><Metric label="Active credits" icon={BookOpen}
+        value={rows.filter(row=>row.active).reduce((sum,row)=>sum+row.course.credits,0)}/>}</Remote>
+      <Remote resource={attendance}>{data=><Metric label="Attendance" value={data.overall.percentage+'%'} icon={CalendarCheck}
+        detail={data.overall.sessions+' sessions recorded'}/>}</Remote>
+      <Remote resource={results}>{data=><Metric label="Cumulative GPA" value={data.cgpa.toFixed(2)} icon={GraduationCap}/>}</Remote>
+    </div>
+    <div className="dashboard-grid">
+      <Panel title="Attendance by course" actions={<Link className="text-link" to="/attendance">View history <ArrowUpRight size={14}/></Link>}>
+        <Remote resource={attendance}>{data=><Bars items={data.courses.map(row=>({label:row.courseCode,value:row.summary.percentage}))}
+          empty="Attendance will appear after your first recorded class."/>}</Remote>
+      </Panel>
+      <Panel title="Semester performance" actions={<Link className="text-link" to="/results">View results <ArrowUpRight size={14}/></Link>}>
+        <Remote resource={results}>{data=><Bars maximum={10} suffix="" items={data.semesters.map(row=>({label:'Semester '+row.semester,value:row.sgpa}))}
+          empty="Semester performance appears after results are published."/>}</Remote>
+      </Panel>
+    </div>
+    <Panel title="Quick actions"><QuickLinks items={[
+      ['Manage enrollment','/enrollment',BookOpen],['Academic reports','/reports',FileCheck],['My profile','/profile',GraduationCap],
+    ]}/></Panel>
   </Page>;
 }

@@ -49,7 +49,7 @@ test('shows required registration fields and a department from the API',async ()
 test('shows the public landing page and links to login and registration',async ()=>{
   vi.spyOn(api,'get').mockRejectedValue({response:{status:401}});
   render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><App/></MemoryRouter>);
-  expect(screen.getByRole('heading',{name:'Campus life, connected.'})).toBeTruthy();
+  expect(screen.getByRole('heading',{name:'Academic work in one place.'})).toBeTruthy();
   expect(screen.getByRole('link',{name:'Create an account'}).getAttribute('href')).toBe('/register');
   fireEvent.click(screen.getByRole('link',{name:'Enter the portal'}));
   expect(await screen.findByRole('heading',{name:'Sign in'})).toBeTruthy();

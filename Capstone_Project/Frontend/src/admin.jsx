@@ -1,8 +1,9 @@
 import {useState} from 'react';
+import {Pencil,Trash2} from 'lucide-react';
 import {Link,useParams} from 'react-router-dom';
 import {api,errorMessage} from './api';
 import {studentFields,useAuth} from './auth';
-import {Confirm,DataTable,Editor,Field,Page,Panel,Remote,options,useApi,useToast} from './ui';
+import {Confirm,DataTable,Editor,Field,Menu,Page,Panel,Remote,options,useApi,useToast} from './ui';
 
 const col=(key,label)=>({key,label});
 function Directory({title,description,url,fields,columns,makeInitial=row=>row,serialize=value=>value}){
@@ -27,7 +28,10 @@ function Directory({title,description,url,fields,columns,makeInitial=row=>row,se
       }}/></Panel>}
     {error&&<p className="state error" role="alert">{error}</p>}
     <Panel title={title}><Remote resource={records}>{rows=><DataTable rows={rows} columns={[...columns,{key:'actions',label:'Actions',render:row=>
-      <div className="actions"><button className="quiet" onClick={()=>setEditing(row)}>Edit</button><button className="quiet danger-text" onClick={()=>setRemoving(row)}>Delete</button></div>}]}/>}</Remote></Panel>
+      <Menu className="row-menu" label={'Actions for '+row.name}>
+        <button type="button" onClick={()=>setEditing(row)}><Pencil size={15}/> Edit</button>
+        <button type="button" className="danger-text" onClick={()=>setRemoving(row)}><Trash2 size={15}/> Delete</button>
+      </Menu>}]}/>}</Remote></Panel>
     {removing&&<Confirm message={'Delete '+removing.name+'?'} onCancel={()=>setRemoving(null)} onConfirm={remove} busy={busy}/>}
   </Page>;
 }
@@ -110,8 +114,10 @@ export function Students(){
         <Remote resource={students}>{data=><><DataTable search={false} rows={data.content} columns={[
           {key:'studentName',label:'Name',render:row=><Link to={'/students/'+row.id}>{row.studentName}</Link>},col('rollNumber','Roll number'),
           {key:'departmentId',label:'Department',value:row=>dept.find(item=>item.id===row.departmentId)?.name},col('semester','Semester'),col('email','Email'),
-          {key:'actions',label:'Actions',render:row=><div className="actions"><button className="quiet" onClick={()=>setEditing(row)}>Edit</button>
-            <button className="quiet danger-text" onClick={()=>setRemoving(row)}>Delete</button></div>} ]}/>
+          {key:'actions',label:'Actions',render:row=><Menu className="row-menu" label={'Actions for '+row.studentName}>
+            <button type="button" onClick={()=>setEditing(row)}><Pencil size={15}/> Edit</button>
+            <button type="button" className="danger-text" onClick={()=>setRemoving(row)}><Trash2 size={15}/> Delete</button>
+          </Menu>} ]}/>
           <div className="pagination"><span>{data.page.totalElements} students · Page {page+1} of {Math.max(1,data.page.totalPages)}</span>
             <button className="secondary" disabled={page===0} onClick={()=>setPage(page-1)}>Previous</button>
             <button className="secondary" disabled={page+1>=data.page.totalPages} onClick={()=>setPage(page+1)}>Next</button></div></>}</Remote>
