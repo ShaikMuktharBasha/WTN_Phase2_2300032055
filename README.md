@@ -18,6 +18,16 @@ This repository contains **33 hands-on labs** and a **Student Management System*
 | Faculty | Open assigned course rosters, record attendance, enter marks, and publish results for assigned courses. |
 | Administrator | Manage students, faculty, departments, courses, and faculty assignments, and review institutional reports. |
 
+### Live demo accounts
+
+These accounts are for the [live Vercel sign-in page](https://wtn-student-portal-2300032055.vercel.app/login). Request the demo passwords privately from the repository owner.
+
+| Role | Live demo email |
+| --- | --- |
+| Admin | `admin.demo@talentnext.example.com` |
+| Faculty | `faculty.demo@talentnext.example.com` |
+| Student | `student.demo@talentnext.example.com` |
+
 ### Hosted demo and local microservices
 
 | Edition | How it runs |
