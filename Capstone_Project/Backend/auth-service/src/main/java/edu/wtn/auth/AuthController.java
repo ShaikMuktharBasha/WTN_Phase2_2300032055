@@ -37,7 +37,7 @@ public class AuthController {
         @RequestHeader(name="X-Portal-Client",defaultValue="browser") String client) {
         var login=service.login(input.email(),input.password());
         if ("cli".equals(client)) return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(login);
-        return browserSession(login).body(new Identity(login.email(),login.role()));
+        return browserSession(login).body(identity(login.email(),login.role()));
     }
 
     @PostMapping("/auth/google/challenge")
@@ -57,7 +57,18 @@ public class AuthController {
         var login=service.loginWithGoogle(google.verify(input.credential(),nonce),input.password());
         if (login==null) return ResponseEntity.accepted().cacheControl(CacheControl.noStore()).build();
         return browserSession(login).header(HttpHeaders.SET_COOKIE,googleNonceCookie("",Duration.ZERO))
-            .body(new Identity(login.email(),login.role()));
+            .body(identity(login.email(),login.role()));
+    }
+
+    @PostMapping("/auth/google/profile")
+    public ResponseEntity<Identity> googleProfile(Authentication auth,@Valid @RequestBody Registration profile) {
+        var login=service.completeGoogleProfile(auth.getName(),profile);
+        return browserSession(login).body(identity(login.email(),login.role()));
+    }
+
+    private static Identity identity(String email,String role) {
+        boolean profileRequired="ONBOARDING".equals(role);
+        return new Identity(email,profileRequired?"STUDENT":role,profileRequired);
     }
 
     private ResponseEntity.BodyBuilder browserSession(AuthService.Session login) {
@@ -74,7 +85,7 @@ public class AuthController {
     @GetMapping("/auth/me")
     public Identity me(Authentication auth) {
         var authority=auth.getAuthorities().stream().findFirst().orElseThrow();
-        return new Identity(auth.getName(),authority.getAuthority().substring(5));
+        return identity(auth.getName(),authority.getAuthority().substring(5));
     }
 
     @io.swagger.v3.oas.annotations.Operation(summary="Clear the browser session",security={})
@@ -93,7 +104,7 @@ public class AuthController {
 
     public record Signup(@NotNull @Valid Registration profile,@NotBlank @Size(min=10,max=72) String password) {}
     public record Credentials(@NotBlank @Email @Size(max=254) String email,@NotBlank @Size(max=72) String password) {}
-    public record Identity(String email,String role) {}
+    public record Identity(String email,String role,boolean profileRequired) {}
     public record GoogleChallenge(String clientId,String nonce) {}
     public record GoogleCredential(@NotBlank @Size(max=8192) String credential,@Size(max=72) String password) {}
 }

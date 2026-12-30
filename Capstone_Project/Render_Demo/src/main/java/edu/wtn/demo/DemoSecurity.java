@@ -66,6 +66,7 @@ class DemoSecurity {
             case "ADMIN" -> List.of(new SimpleGrantedAuthority("ROLE_ADMIN"));
             case "FACULTY" -> List.of(new SimpleGrantedAuthority("ROLE_FACULTY"));
             case "STUDENT" -> List.of(new SimpleGrantedAuthority("ROLE_STUDENT"));
+            case "ONBOARDING" -> List.of(new SimpleGrantedAuthority("ROLE_ONBOARDING"));
             default -> List.of();
         });
         var bearer = new DefaultBearerTokenResolver();
@@ -77,7 +78,9 @@ class DemoSecurity {
                 .requestMatchers("/internal/**").denyAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/departments/catalogue").permitAll()
                 .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register", "/auth/logout", "/auth/google", "/auth/google/challenge").permitAll()
-                .anyRequest().authenticated())
+                .requestMatchers(HttpMethod.POST,"/auth/google/profile").hasRole("ONBOARDING")
+                .requestMatchers(HttpMethod.GET,"/auth/me").hasAnyRole("ADMIN","FACULTY","STUDENT","ONBOARDING")
+                .anyRequest().hasAnyRole("ADMIN","FACULTY","STUDENT"))
             .oauth2ResourceServer(conf -> conf
                 .bearerTokenResolver(request -> {
                     String path = request.getServletPath();

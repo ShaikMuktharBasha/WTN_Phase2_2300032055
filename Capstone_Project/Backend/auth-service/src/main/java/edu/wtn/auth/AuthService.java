@@ -5,6 +5,7 @@ import edu.wtn.common.*;
 import edu.wtn.common.Contracts.*;
 import java.nio.charset.StandardCharsets;
 import java.time.*;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
@@ -82,13 +83,14 @@ public class AuthService {
 
     Session loginWithGoogle(GoogleIdentity.Claims identity,String password) {
         var linked=accounts.findByGoogleSubject(identity.subject()).orElse(null);
-        if (linked!=null) {
-            requireActiveStudent(linked);
-            return session(linked);
-        }
+        if (linked!=null) return session(linked);
 
-        var account=accounts.findById(Access.email(identity.email())).orElse(null);
-        requireActiveStudent(account);
+        String email=Access.email(identity.email());
+        var account=accounts.findById(email).orElse(null);
+        if (account==null) return createGoogleStudent(identity,email);
+        if (account.role!=Account.Role.STUDENT || !account.active) {
+            throw new ResponseStatusException(FORBIDDEN,"This account cannot use Google sign-in. Use your portal password");
+        }
         if (account.googleSubject!=null) throw new ResponseStatusException(CONFLICT,"A different Google account is already linked");
         if (password==null) return null;
         if (password.getBytes(StandardCharsets.UTF_8).length>72 || !passwords.matches(password,account.passwordHash)) {
@@ -100,18 +102,46 @@ public class AuthService {
         return session(account);
     }
 
-    private static void requireActiveStudent(Account account) {
-        if (account==null || !account.active || account.role!=Account.Role.STUDENT) {
-            throw new ResponseStatusException(FORBIDDEN,"Google sign-in requires an active student account with the same email");
+    private Session createGoogleStudent(GoogleIdentity.Claims identity,String email) {
+        if (!identity.authoritativeEmail()) {
+            throw new ResponseStatusException(FORBIDDEN,
+                "Use a Gmail or Google Workspace account to register with Google, or create a password account first");
         }
+        var student=new Account();
+        student.email=email;
+        student.role=Account.Role.STUDENT;
+        student.googleSubject=identity.subject();
+        // Satisfy the existing non-null password column with an unshared, random credential.
+        student.passwordHash=passwords.encode(UUID.randomUUID().toString());
+        try {
+            return session(insertAccount.insert(student));
+        } catch (DataIntegrityViolationException e) {
+            return accounts.findByGoogleSubject(identity.subject()).map(this::session).orElseThrow(() ->
+                new ResponseStatusException(CONFLICT,"The account changed. Start Google sign-in again"));
+        }
+    }
+
+    Session completeGoogleProfile(String email,Registration profile) {
+        var account=accounts.findById(email).filter(found->found.role==Account.Role.STUDENT && found.googleSubject!=null)
+            .orElseThrow(()->new ResponseStatusException(FORBIDDEN,"Google student sign-in is required"));
+        if (!email.equals(Access.email(profile.email()))) {
+            throw new ResponseStatusException(FORBIDDEN,"Use the email address from your Google sign-in");
+        }
+        if (!account.active) {
+            students.register(profile);
+            account.active=true;
+            accounts.save(account);
+        }
+        return session(account);
     }
 
     private Session session(Account account) {
         Instant now=Instant.now();
+        String role=account.active?account.role.name():"ONBOARDING";
         var claims=JwtClaimsSet.builder().issuer(BusinessConfiguration.ISSUER).subject(account.email)
-            .issuedAt(now).expiresAt(now.plus(lifetime)).claim("role",account.role.name()).build();
+            .issuedAt(now).expiresAt(now.plus(lifetime)).claim("role",role).build();
         String token=jwt.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(),claims)).getTokenValue();
-        return new Session(account.email,account.role.name(),token,lifetime.toSeconds());
+        return new Session(account.email,role,token,lifetime.toSeconds());
     }
 
     @Bean

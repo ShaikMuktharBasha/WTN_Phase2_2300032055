@@ -26,4 +26,4 @@ Create a Web application OAuth client in [Google Auth Platform](https://console.
 
 Set GOOGLE_OAUTH_CLIENT_ID to that client ID in [Render Environment](https://dashboard.render.com/web/srv-dcpjjdm8bjmc73equ2a0/env) and redeploy. For Docker Compose set the same variable in the capstone .env. The login page offers Google only when the backend has a client ID.
 
-Register a student profile with the same email, then select Continue with Google. Enter your portal password once to link the two accounts. Future Google sign-ins use the linked Google identity. Admin and faculty accounts use password sign-in.
+New students can select Continue with Google with a Gmail or Google Workspace account and then complete their profile. They do not need a portal password. Students who already have a password account confirm their portal password once to link Google. Admin and faculty accounts use password sign-in.

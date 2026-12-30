@@ -4,7 +4,7 @@ package edu.wtn.auth;
 import org.junit.jupiter.api.Test;
 import jakarta.servlet.http.Cookie;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -64,8 +64,8 @@ class AuthApiTest {
             .andExpect(status().isOk()).andExpect(jsonPath("$.clientId").value("test-client"))
             .andExpect(header().string("Set-Cookie",org.hamcrest.Matchers.containsString("HttpOnly"))).andReturn();
         String nonce=json.readTree(challenge.getResponse().getContentAsString()).get("nonce").asText();
-        when(google.verify("student-credential",nonce)).thenReturn(new GoogleIdentity.Claims("student-subject",account.email));
-        when(google.verify("admin-credential",nonce)).thenReturn(new GoogleIdentity.Claims("admin-subject","admin@example.edu"));
+        when(google.verify("student-credential",nonce)).thenReturn(new GoogleIdentity.Claims("student-subject",account.email,false));
+        when(google.verify("admin-credential",nonce)).thenReturn(new GoogleIdentity.Claims("admin-subject","admin@example.edu",false));
 
         mvc.perform(post("/auth/google").contentType(MediaType.APPLICATION_JSON)
             .content("{\"credential\":\"student-credential\"}")).andExpect(status().isForbidden());
@@ -78,9 +78,49 @@ class AuthApiTest {
         assertNotNull(login.getResponse().getCookie(edu.wtn.common.BusinessConfiguration.SESSION_COOKIE));
         assertEquals("student-subject",accounts.findById(account.email).orElseThrow().googleSubject);
 
-        when(google.verify("student-credential",nonce)).thenReturn(new GoogleIdentity.Claims("student-subject","changed@example.edu"));
+        when(google.verify("student-credential",nonce)).thenReturn(new GoogleIdentity.Claims("student-subject","changed@example.edu",false));
         mvc.perform(googleLogin(nonce,"student-credential",null))
             .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(account.email));
+    }
+
+
+    @Test void newGoogleStudentGetsAnOnboardingSessionUntilTheirProfileIsSaved() throws Exception {
+        String email="onboarding-student@gmail.com";
+        String nonce="onboarding-nonce";
+        when(google.verify("new-google-credential",nonce))
+            .thenReturn(new GoogleIdentity.Claims("onboarding-subject",email,true));
+        var login=mvc.perform(googleLogin(nonce,"new-google-credential",null))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("STUDENT"))
+            .andExpect(jsonPath("$.profileRequired").value(true)).andReturn();
+        assertFalse(accounts.findById(email).orElseThrow().active);
+        verifyNoInteractions(students);
+
+        var onboarding=login.getResponse().getCookie(edu.wtn.common.BusinessConfiguration.SESSION_COOKIE);
+        assertNotNull(onboarding);
+        mvc.perform(get("/auth/me").cookie(onboarding)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.profileRequired").value(true));
+        mvc.perform(get("/students/me").cookie(onboarding)).andExpect(status().isForbidden());
+        mvc.perform(googleLogin(nonce,"new-google-credential",null))
+            .andExpect(jsonPath("$.profileRequired").value(true));
+
+        var profile=json.createObjectNode().put("studentName","New Student").put("rollNumber","GGL-1001")
+            .put("email","someone-else@gmail.com").put("gender","Prefer not to say").put("departmentId",1).put("semester",1);
+        mvc.perform(post("/auth/google/profile").cookie(onboarding).header("X-Portal-Request","same-origin")
+            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(profile)))
+            .andExpect(status().isForbidden());
+        verifyNoInteractions(students);
+        profile.put("email",email);
+        var completed=mvc.perform(post("/auth/google/profile").cookie(onboarding).header("X-Portal-Request","same-origin")
+            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(profile)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.profileRequired").value(false)).andReturn();
+        assertTrue(accounts.findById(email).orElseThrow().active);
+        verify(students).register(eq(json.treeToValue(profile,edu.wtn.common.Contracts.Registration.class)));
+        var session=completed.getResponse().getCookie(edu.wtn.common.BusinessConfiguration.SESSION_COOKIE);
+        assertNotNull(session);
+        mvc.perform(get("/auth/me").cookie(session)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.profileRequired").value(false));
+        mvc.perform(googleLogin(nonce,"new-google-credential",null))
+            .andExpect(jsonPath("$.profileRequired").value(false));
     }
 
     @Test void googleVerificationRejectsMissingChallengeAndInvalidToken() {

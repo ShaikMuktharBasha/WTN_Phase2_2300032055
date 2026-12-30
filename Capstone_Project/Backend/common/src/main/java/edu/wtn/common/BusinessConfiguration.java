@@ -84,7 +84,7 @@ public class BusinessConfiguration {
         var roles = new JwtAuthenticationConverter();
         roles.setJwtGrantedAuthoritiesConverter(token -> {
             String role = token.getClaimAsString("role");
-            return role!=null && List.of("ADMIN","FACULTY","STUDENT").contains(role)
+            return role!=null && List.of("ADMIN","FACULTY","STUDENT","ONBOARDING").contains(role)
                 ? List.of(new SimpleGrantedAuthority("ROLE_"+role)) : List.of();
         });
         var bearer = new DefaultBearerTokenResolver();
@@ -97,9 +97,13 @@ public class BusinessConfiguration {
                     .requestMatchers("/actuator/health","/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html").permitAll()
                     .requestMatchers("/error").permitAll()
                     .requestMatchers("/internal/**").hasRole("INTERNAL");
-                if ("auth-service".equals(service)) access.requestMatchers(HttpMethod.POST, "/auth/login","/auth/register","/auth/logout","/auth/google","/auth/google/challenge").permitAll();
+                if ("auth-service".equals(service)) {
+                    access.requestMatchers(HttpMethod.POST,"/auth/login","/auth/register","/auth/logout","/auth/google","/auth/google/challenge").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/auth/google/profile").hasRole("ONBOARDING")
+                        .requestMatchers(HttpMethod.GET,"/auth/me").hasAnyRole("ADMIN","FACULTY","STUDENT","ONBOARDING");
+                }
                 if ("course-service".equals(service)) access.requestMatchers(HttpMethod.GET,"/departments/catalogue").permitAll();
-                access.anyRequest().authenticated();
+                access.anyRequest().hasAnyRole("ADMIN","FACULTY","STUDENT");
             })
             .oauth2ResourceServer(oauth -> oauth.bearerTokenResolver(request -> {
                 if (path(request).startsWith("/internal/")) return null;

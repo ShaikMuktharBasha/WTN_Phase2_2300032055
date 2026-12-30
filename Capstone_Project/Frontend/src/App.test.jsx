@@ -96,3 +96,32 @@ test('confirms a portal password before linking a first Google sign-in',async ()
     vi.unstubAllGlobals();
   }
 });
+
+test('resumes Google onboarding after reload and completes the profile without a password',async ()=>{
+  vi.spyOn(api,'get').mockImplementation(url=>Promise.resolve({data:{
+    '/auth/me':{email:'newstudent@gmail.com',role:'STUDENT',profileRequired:true},
+    '/departments/catalogue':[{id:1,name:'Computer Science'}],
+    '/students/me':{studentName:'New Student'},
+    '/enrollments/me':[],
+    '/attendance/me':{overall:{percentage:0,sessions:0},courses:[]},
+    '/results/me':{cgpa:0,semesters:[]},
+  }[url]}));
+  const send=vi.spyOn(api,'post').mockResolvedValue({
+    data:{email:'newstudent@gmail.com',role:'STUDENT',profileRequired:false},
+  });
+  render(<MemoryRouter initialEntries={['/enrollment']} future={{v7_startTransition:true,v7_relativeSplatPath:true}}><App/></MemoryRouter>);
+  expect(await screen.findByRole('heading',{name:'Complete your profile'})).toBeTruthy();
+  const name=await screen.findByLabelText('Full name');
+  expect(screen.queryByLabelText(/password/i)).toBeNull();
+  expect(screen.getByLabelText('Email').disabled).toBe(true);
+  fireEvent.change(name,{target:{value:'New Student'}});
+  fireEvent.change(screen.getByLabelText('Roll number'),{target:{value:'GGL-1001'}});
+  fireEvent.change(screen.getByLabelText('Gender'),{target:{value:'Prefer not to say'}});
+  fireEvent.change(screen.getByLabelText('Department'),{target:{value:'1'}});
+  fireEvent.click(screen.getByRole('button',{name:'Save profile'}));
+  expect(await screen.findByRole('heading',{name:'Student dashboard'})).toBeTruthy();
+  expect(send).toHaveBeenCalledWith('/auth/google/profile',{
+    studentName:'New Student',rollNumber:'GGL-1001',email:'newstudent@gmail.com',
+    gender:'Prefer not to say',departmentId:1,semester:1,
+  });
+});

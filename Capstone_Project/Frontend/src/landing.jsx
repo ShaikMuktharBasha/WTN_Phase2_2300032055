@@ -10,8 +10,8 @@ const roles = [
 
 export function Landing(){
   const {user}=useAuth();
-  const destination=user?'/dashboard':'/login';
-  const action=user?'Open dashboard':'Sign in';
+  const destination=user?.profileRequired?'/complete-profile':user?'/dashboard':'/login';
+  const accountAction=user?.profileRequired?'Complete profile':'Open dashboard';
   return <div className="landing">
     <a className="skip" href="#landing-main">Skip to content</a>
     <header className="public-header">
@@ -19,7 +19,7 @@ export function Landing(){
         <Brand/>
         <nav aria-label="Home navigation">
           <a className="public-section-link" href="#access">Who it’s for</a>
-          <Link className="button public-signin" to={destination}>{action} <span aria-hidden="true">↗</span></Link>
+          <Link className="button public-signin" to={destination}>{user?accountAction:'Sign in'} <span aria-hidden="true">↗</span></Link>
         </nav>
       </div>
     </header>
@@ -30,7 +30,7 @@ export function Landing(){
           <h1>Campus life,<br/><em>connected.</em></h1>
           <p className="hero-description">Courses, attendance, and results in one place.</p>
           <div className="hero-actions">
-            <Link className="button" to={destination}>{user?'Open dashboard':'Enter the portal'} <span aria-hidden="true">↗</span></Link>
+            <Link className="button" to={destination}>{user?accountAction:'Enter the portal'} <span aria-hidden="true">↗</span></Link>
             {!user&&<Link className="text-link" to="/register">Register as a student <span aria-hidden="true">→</span></Link>}
           </div>
         </div>

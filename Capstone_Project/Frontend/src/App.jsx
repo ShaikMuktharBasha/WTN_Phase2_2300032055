@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Link,NavLink,Outlet,Route,Routes,useLocation,useNavigate} from 'react-router-dom';
-import {AuthProvider,Guard,Login,Register,useAuth} from './auth';
+import {AuthProvider,CompleteProfile,Guard,Login,Register,useAuth} from './auth';
 import {Courses,Departments,Faculty,Profile,Students} from './admin';
 import {Attendance,Dashboard,Enrollment,Notifications,Reports,Roster,StaffAcademic,Transcript} from './academic';
 import {Brand} from './brand';
@@ -82,6 +82,9 @@ export function App(){return <ToastProvider><AuthProvider><Routes>
   <Route path="/login" element={<Login/>}/>
   <Route path="/register" element={<Register/>}/>
   <Route path="/unauthorized" element={<Message title="Access denied" description="Your role does not have access to this page."/>}/>
+  <Route element={<Guard onboarding/>}>
+    <Route path="complete-profile" element={<CompleteProfile/>}/>
+  </Route>
   <Route element={<Guard/>}><Route element={<Layout/>}>
     <Route path="dashboard" element={<Dashboard/>}/>
     <Route path="attendance" element={<Attendance/>}/>

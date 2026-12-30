@@ -58,12 +58,15 @@ class GoogleIdentity {
             || subject==null || subject.isBlank() || subject.length()>255) {
             throw invalid();
         }
-        return new Claims(subject,email);
+        String hostedDomain=token.getClaimAsString("hd");
+        boolean authoritative=edu.wtn.common.Access.email(email).endsWith("@gmail.com")
+            || (hostedDomain!=null && !hostedDomain.isBlank());
+        return new Claims(subject,email,authoritative);
     }
 
     private static ResponseStatusException invalid() {
         return new ResponseStatusException(UNAUTHORIZED,"Google identity could not be verified. Start Google sign-in again");
     }
 
-    record Claims(String subject,String email) {}
+    record Claims(String subject,String email,boolean authoritativeEmail) {}
 }
