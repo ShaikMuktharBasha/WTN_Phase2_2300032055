@@ -11,7 +11,8 @@
 | Spring and Node runtime | Native HTTP requests | CRUD, filtering, validation, Swagger or monolith operations passed in Days 01–07. The Day 21 Node server streamed actual student JSON. |
 | Spring distributed labs | Native HTTP requests against Days 08–13 | All six launched independently. Discovery, Feign, gateway routing, failure and recovery, and the registration event consumer were exercised where applicable. |
 | MySQL lab profiles and queries | MySQL 8 and the Day 02 API | The API stored a student with 87 marks. The Day 13 filtered query and department average returned the expected row and 87.00 average. |
-| React and Angular integration | Headless Chrome and the live Spring student API | Passed for Days 22, 23, 31, 32 and 33. 19 daily execution captures accompany the labs. |
+| React and Angular integration | Headless Chrome and the live Spring student API | Passed for Days 22, 23, 31, 32 and 33. Together with the browser labs above, these account for 19 application screenshots. |
+| Spring and TypeScript execution captures | Local HTTP checks, Maven tests, and Node console output | Added 14 captures for Days 01–13 and 24. Every lab now links to execution evidence. |
 | Capstone backend | Maven verify | All modules built. All 11 JUnit, Mockito and MockMvc tests passed. |
 | Capstone frontend | npm run build, npm test | Build and all three Vitest tests passed. |
 | Capstone browser | Headless Chrome against the running portal | Admin, faculty and student sign-in, dashboards, attendance, session reload, CSV download, notifications and route protection passed. Seven execution screenshots are in the capstone screenshots directory. |

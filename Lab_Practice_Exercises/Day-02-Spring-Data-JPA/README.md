@@ -11,3 +11,7 @@ Default storage is H2. For MySQL run database/init.sql, set MYSQL_USER and MYSQL
 ## Expected output
 
 Create returns 201, list and update return 200, and delete returns 204. Retrieving a deleted ID returns 404.
+
+## Execution screenshot
+
+[View the captured execution results](screenshots/execution.png)

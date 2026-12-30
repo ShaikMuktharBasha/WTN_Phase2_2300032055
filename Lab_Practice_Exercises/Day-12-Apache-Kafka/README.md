@@ -17,3 +17,7 @@ For MySQL, execute database/init.sql, set MYSQL_USER and MYSQL_PASSWORD, and run
 Open http://localhost:8761 and confirm that all three business services register before running discovery-dependent requests.
 
 Start Kafka with docker compose up -d before the services. It listens on localhost:9092.
+
+## Execution screenshot
+
+[View the captured execution results](screenshots/execution.png)

@@ -13,3 +13,7 @@ Try /students/page?sort=marks&direction=desc and /students/achievers?department=
 ## Expected output
 
 Create returns 201, list and update return 200, and delete returns 204. Retrieving a deleted ID returns 404.
+
+## Execution screenshot
+
+[View the captured execution results](screenshots/execution.png)

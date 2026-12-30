@@ -17,3 +17,7 @@ Open [Swagger UI](http://localhost:8080/swagger-ui/index.html) or [OpenAPI JSON]
 ## Expected output
 
 Create returns 201, list and update return 200, and delete returns 204. Retrieving a deleted ID returns 404.
+
+## Execution screenshot
+
+[View the captured execution results](screenshots/execution.png)

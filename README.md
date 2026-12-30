@@ -72,7 +72,7 @@ The [capstone setup guide](Capstone_Project/README.md) also covers running witho
 
 ### Individual labs
 
-Use **Java 17+ and Maven** for Spring labs and **Node.js 22 and npm** for React, TypeScript, and Angular labs. Open the README for the lab you want to run. It lists commands, expected output, and any MySQL, Kafka, or supporting service requirements.
+Use **Java 17+ and Maven** for Spring labs and **Node.js 22 and npm** for React, TypeScript, and Angular labs. Open the README for the lab you want to run. It lists commands, expected output, and any MySQL, Kafka, or supporting service requirements. Each lab README also links to its execution screenshot.
 
 ## Repository layout
 

@@ -15,3 +15,7 @@ Run mvn test for the JUnit and MockMvc suites.
 ## Expected output
 
 Create returns 201, list and update return 200, and delete returns 204. Retrieving a deleted ID returns 404.
+
+## Execution screenshot
+
+[View the captured test and API results](screenshots/execution.png)

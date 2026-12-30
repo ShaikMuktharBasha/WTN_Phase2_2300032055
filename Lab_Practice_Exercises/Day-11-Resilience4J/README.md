@@ -15,3 +15,7 @@ Use Java 17+ and Maven. In separate terminals run mvn spring-boot:run from each 
 For MySQL, execute database/init.sql, set MYSQL_USER and MYSQL_PASSWORD, and run each business service with "-Dspring-boot.run.profiles=mysql". H2 is available by default for local exploration. Import the Postman collection and run it in order.
 
 Open http://localhost:8761 and confirm that all three business services register before running discovery-dependent requests.
+
+## Execution screenshot
+
+[View the captured execution results](screenshots/execution.png)

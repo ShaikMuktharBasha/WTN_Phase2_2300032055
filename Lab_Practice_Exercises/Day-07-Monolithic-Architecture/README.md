@@ -18,3 +18,7 @@ flowchart LR
 ~~~
 
 The monolith deploys as one artifact and joins records in one transaction. The microservices exercise deploys each service independently with its own database and exchanges IDs over HTTP or Kafka.
+
+## Execution screenshot
+
+[View the captured execution results](screenshots/execution.png)
