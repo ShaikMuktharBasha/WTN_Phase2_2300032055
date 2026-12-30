@@ -48,7 +48,17 @@ docker compose up --build
 | API gateway health | [localhost:8080/actuator/health](http://localhost:8080/actuator/health) |
 | Eureka dashboard | [localhost:8761](http://localhost:8761) |
 
-The [capstone setup guide](Capstone_Project/README.md) includes local demo accounts and instructions for running without Docker.
+### Local demo logins
+
+With `PORTAL_DEMO_SEED=true` (the default in `.env.example`), use these accounts at [the local sign-in page](http://localhost:5173/login).
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@talentnext.test` | `Practice-2026!` |
+| Faculty | `faculty@talentnext.test` | `Practice-2026!` |
+| Student | `student@talentnext.test` | `Practice-2026!` |
+
+The [capstone setup guide](Capstone_Project/README.md) also covers running without Docker.
 
 ### Individual labs
 
