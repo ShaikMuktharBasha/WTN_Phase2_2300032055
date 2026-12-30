@@ -162,7 +162,8 @@ dialog p { margin-top: .5rem; }
 .entry-registration h1 { margin-bottom: .8rem; }
 .entry-registration .entry-heading:has(.field) { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-bottom: .65rem; }
 .entry-registration .entry-heading:has(.field) h1 { margin-bottom: 0; }
-.entry-registration .entry-heading .field { min-width: 7.5rem; }
+.entry-registration .entry-heading .field { display: flex; align-items: center; gap: .42rem; }
+.entry-registration .entry-heading select { width: auto; min-width: 5.5rem; }
 .registration-note { margin-bottom: .75rem; color: var(--muted); font-size: .9rem; }
 .entry-registration .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem .75rem; }
 .entry-registration .form-grid .full { grid-column: auto; }
@@ -175,6 +176,7 @@ dialog p { margin-top: .5rem; }
   .entry-registration .entry-story { display: none; }
   .entry-registration .entry-form { align-self: start; max-width: 37rem; padding-block: .65rem; }
   .entry-registration .entry-card { margin-top: .4rem; padding: .75rem; }
+  .entry-registration .entry-heading:has(.field) { margin-bottom: .45rem; }
   .entry-registration h1 { margin-bottom: .6rem; }
   .entry-registration .form-grid { row-gap: .35rem; }
   .entry-registration .field { gap: .18rem; font-size: .82rem; }
