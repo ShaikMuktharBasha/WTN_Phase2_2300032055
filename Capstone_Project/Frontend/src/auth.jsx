@@ -55,8 +55,8 @@ export function Guard({allow}){
   return !allow || allow.includes(user.role)?<Outlet/>:<Navigate to="/unauthorized" replace/>;
 }
 
-function Gate({title,prompt,to,link,children}){
-  return <main className="entry">
+function Gate({title,prompt,to,link,children,registration=false}){
+  return <main className={registration?'entry entry-registration':'entry'}>
     <aside className="entry-brand">
       <Brand/>
       <div className="entry-story">
@@ -97,7 +97,7 @@ export function Register(){
   const departments=useApi('/departments/catalogue');
   const navigate=useNavigate();
   const toast=useToast();
-  return <Gate title="Student registration" prompt="Already registered?" to="/login" link="Sign in">
+  return <Gate registration title="Student registration" prompt="Already registered?" to="/login" link="Sign in">
     <Remote resource={departments}>{data=><Editor fields={[...studentFields(data),{name:'password',label:'Password',type:'password',minLength:10,maxLength:72,autoComplete:'new-password'}]}
       initial={{semester:1}} label="Create account" submit={async ({password,...profile})=>{
         await api.post('/auth/register',{profile,password});

@@ -156,6 +156,22 @@ dialog p { margin-top: .5rem; }
 @media print { .sidebar,.topbar,.actions,.toast-area,.skip,.table-sort::after { display:none!important; } .layout,.layout.collapsed { display:block; }
   .content { padding:0; }.panel,.metric { break-inside:avoid; box-shadow:none; } :root { background:white;color:black; } }
 
+/* Keep the full registration form visible on typical screens. */
+.entry-registration .entry-form { padding: clamp(.95rem,3svh,1.7rem) clamp(.9rem,3vw,2.5rem); }
+.entry-registration .entry-card { margin-top: .55rem; padding: clamp(.95rem,2.5vw,1.55rem); }
+.entry-registration h1 { margin-bottom: .8rem; }
+.entry-registration .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem .75rem; }
+.entry-registration .form-grid .full { grid-column: auto; }
+.entry-registration .field { align-content: start; }
+.entry-registration .field textarea { block-size: 2.55rem; resize: vertical; }
+.entry-registration .entry-switch { margin-top: .65rem; }
+@media(max-width:760px) {
+  .entry-registration { grid-template-rows: auto 1fr; }
+  .entry-registration .entry-brand { min-height: 0; padding: .7rem 1rem; background: var(--deep); }
+  .entry-registration .entry-story { display: none; }
+  .entry-registration .entry-form { align-self: start; max-width: 37rem; }
+}
+
 /* Public home */
 .landing { display: flex; flex-direction: column; min-height: 100svh; background: #f8f1e8; }
 .landing main { display: flex; flex: 1; flex-direction: column; }
