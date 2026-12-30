@@ -160,6 +160,10 @@ dialog p { margin-top: .5rem; }
 .entry-registration .entry-form { padding: clamp(.95rem,3svh,1.7rem) clamp(.9rem,3vw,2.5rem); }
 .entry-registration .entry-card { margin-top: .55rem; padding: clamp(.95rem,2.5vw,1.55rem); }
 .entry-registration h1 { margin-bottom: .8rem; }
+.entry-registration .entry-heading:has(.field) { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-bottom: .65rem; }
+.entry-registration .entry-heading:has(.field) h1 { margin-bottom: 0; }
+.entry-registration .entry-heading .field { min-width: 7.5rem; }
+.registration-note { margin-bottom: .75rem; color: var(--muted); font-size: .9rem; }
 .entry-registration .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem .75rem; }
 .entry-registration .form-grid .full { grid-column: auto; }
 .entry-registration .field { align-content: start; }

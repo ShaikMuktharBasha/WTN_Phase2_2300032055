@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {Link,NavLink,Outlet,Route,Routes,useLocation,useNavigate} from 'react-router-dom';
-import {AuthProvider,CompleteProfile,Guard,Login,Register,useAuth} from './auth';
+import {AuthProvider,CompleteProfile,Guard,Login,Register,StaffInvitationPage,useAuth} from './auth';
 import {Courses,Departments,Faculty,Profile,Students} from './admin';
 import {Attendance,Dashboard,Enrollment,Notifications,Reports,Roster,StaffAcademic,Transcript} from './academic';
 import {Brand} from './brand';
@@ -14,6 +14,7 @@ const links=[
   ['Departments','/departments',['ADMIN'],'▥'],
   ['Courses','/courses',['ADMIN'],'▣'],
   ['Faculty','/faculty',['ADMIN'],'◉'],
+  ['Staff invitations','/staff-invitations',['ADMIN'],'✉'],
   ['Assigned courses','/assigned-courses',['FACULTY'],'▣'],
   ['Enrollment','/enrollment',['STUDENT'],'▣'],
   ['Attendance','/attendance',['ADMIN','FACULTY','STUDENT'],'◷'],
@@ -100,6 +101,7 @@ export function App(){return <ToastProvider><AuthProvider><Routes>
       <Route path="departments" element={<Departments/>}/>
       <Route path="courses" element={<Courses/>}/>
       <Route path="faculty" element={<Faculty/>}/>
+      <Route path="staff-invitations" element={<StaffInvitationPage/>}/>
     </Route>
     <Route element={<Guard allow={['STUDENT']}/>}>
       <Route path="enrollment" element={<Enrollment/>}/>

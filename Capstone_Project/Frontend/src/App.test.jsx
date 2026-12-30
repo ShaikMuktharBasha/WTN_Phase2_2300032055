@@ -50,7 +50,7 @@ test('shows the public landing page and links to login and registration',async (
   vi.spyOn(api,'get').mockRejectedValue({response:{status:401}});
   render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><App/></MemoryRouter>);
   expect(screen.getByRole('heading',{name:'Campus life, connected.'})).toBeTruthy();
-  expect(screen.getByRole('link',{name:'Register as a student'}).getAttribute('href')).toBe('/register');
+  expect(screen.getByRole('link',{name:'Create an account'}).getAttribute('href')).toBe('/register');
   fireEvent.click(screen.getByRole('link',{name:'Enter the portal'}));
   expect(await screen.findByRole('heading',{name:'Sign in'})).toBeTruthy();
 });
@@ -123,5 +123,32 @@ test('resumes Google onboarding after reload and completes the profile without a
   expect(send).toHaveBeenCalledWith('/auth/google/profile',{
     studentName:'New Student',rollNumber:'GGL-1001',email:'newstudent@gmail.com',
     gender:'Prefer not to say',departmentId:1,semester:1,
+  });
+});
+
+
+test('allows staff role selection and sends faculty details with the invitation',async ()=>{
+  vi.spyOn(api,'get').mockImplementation(url=>url==='/departments/catalogue'
+    ?Promise.resolve({data:[{id:1,name:'Computer Science'}]}):Promise.reject({response:{status:401}}));
+  const send=vi.spyOn(api,'post').mockResolvedValue({status:201});
+  render(<MemoryRouter initialEntries={['/register']} future={{v7_startTransition:true,v7_relativeSplatPath:true}}><App/></MemoryRouter>);
+  const role=screen.getByLabelText('Role');
+  expect(role.value).toBe('STUDENT');
+  expect(screen.getByRole('option',{name:'Admin'})).toBeTruthy();
+  fireEvent.change(role,{target:{value:'FACULTY'}});
+  const invite=await screen.findByLabelText('Invitation code');
+  expect(invite.required).toBe(true);
+  const code='a'.repeat(32);
+  fireEvent.change(invite,{target:{value:code}});
+  fireEvent.change(screen.getByLabelText('Email'),{target:{value:'staff@example.edu'}});
+  fireEvent.change(screen.getByLabelText('Password'),{target:{value:'DemoPassword1!'}});
+  fireEvent.change(screen.getByLabelText('Full name'),{target:{value:'New Faculty'}});
+  fireEvent.change(screen.getByLabelText('Designation'),{target:{value:'Instructor'}});
+  fireEvent.change(screen.getByLabelText('Department'),{target:{value:'1'}});
+  fireEvent.click(screen.getByRole('button',{name:'Create account'}));
+  await screen.findByRole('heading',{name:'Sign in'});
+  expect(send).toHaveBeenCalledWith('/auth/register/staff',{
+    email:'staff@example.edu',code,password:'DemoPassword1!',role:'FACULTY',
+    facultyProfile:{name:'New Faculty',designation:'Instructor',departmentId:1},
   });
 });

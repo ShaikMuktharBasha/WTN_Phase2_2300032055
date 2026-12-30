@@ -21,6 +21,9 @@ public final class Contracts {
     public record CourseReference(long id,String name,String code,long departmentId,int semester,int credits,Long facultyId) {}
     public record DepartmentReference(long id,String name) {}
     public record EnrollmentReference(long studentId,long courseId,boolean active) {}
+    public record FacultyRegistration(@NotBlank @Size(max=100) String name,
+        @NotBlank @Size(max=100) String designation,@Positive long departmentId,
+        @NotBlank @Email @Size(max=254) String email) {}
     public record AccountProvision(@NotBlank @Email String email,@NotBlank @Size(min=10,max=72) String password) {}
     public record Event(String id,String type,String email,long studentId,long courseId,String message) {}
 }

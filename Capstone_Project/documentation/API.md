@@ -32,3 +32,6 @@ Base URL is http://localhost:8080/api. Browser access through the frontend proxy
 Student-list query parameters are query, department, page, size, sort and direction. Page indexes start at 0. Valid sorts are id, studentName, rollNumber, email and semester.
 
 Each business service exposes Swagger UI on /swagger-ui/index.html and OpenAPI on /v3/api-docs at its direct port. Use the gateway or set a bearer header for protected requests. Internal endpoints are service-only. Refer to the Postman examples for payloads and the full role-to-role workflow.
+
+
+An authenticated Admin can create a 24-hour, single-use invitation with `POST /api/auth/staff-invitations` and an `email` and `role` of `ADMIN` or `FACULTY`. Provide the returned code privately to the invitee. The registration screen redeems it through `POST /api/auth/register/staff`. The request includes the invited email, role, code, and new password. Faculty also supply `facultyProfile` with `name`, `designation`, and `departmentId`. Student password and Google registration remain available through their existing endpoints.

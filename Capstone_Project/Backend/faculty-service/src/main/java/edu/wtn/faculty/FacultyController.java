@@ -56,6 +56,9 @@ public class FacultyController {
     @DeleteMapping("/faculty/{id}") @ResponseStatus(HttpStatus.NO_CONTENT) @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable long id) { service.delete(id); }
 
+    @PostMapping("/internal/faculty/registration") @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void registerInvited(@Valid @RequestBody FacultyRegistration input) { service.registerInvited(input); }
+
     @GetMapping("/internal/faculty/{id}")
     public FacultyReference internal(@PathVariable long id) { return service.reference(service.get(id)); }
 

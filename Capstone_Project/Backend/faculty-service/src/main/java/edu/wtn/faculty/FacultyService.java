@@ -38,6 +38,15 @@ public class FacultyService {
     }
 
     @Transactional
+    public void registerInvited(FacultyRegistration input) {
+        String email=Access.email(input.email());
+        if (faculty.findByEmail(email).isPresent()) return;
+        var row=new Faculty();
+        row.email=email;
+        update(row,input.name(),input.designation(),input.departmentId());
+    }
+
+    @Transactional
     public Faculty update(long id,String name,String designation,long department) {
         var row=get(id);
         if (row.departmentId!=department && !courses.courses(id).isEmpty()) {

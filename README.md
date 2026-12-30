@@ -20,7 +20,7 @@ This repository contains **33 hands-on labs** and a **Student Management System*
 
 ### Live demo accounts
 
-These accounts are for the [live Vercel sign-in page](https://wtn-student-portal-2300032055.vercel.app/login). Request the demo passwords privately from the repository owner.
+These accounts are for the [live Vercel sign-in page](https://wtn-student-portal-2300032055.vercel.app/login). Request the demo passwords privately from the repository owner. To create a new Admin or Faculty account, an existing Admin can generate a one-time code under **Staff invitations**. On the registration page, select the invited role and enter the code with the associated email.
 
 | Role | Live demo email |
 | --- | --- |

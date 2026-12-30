@@ -30,6 +30,7 @@ class AuthApiTest {
     @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
     @MockitoBean Outbox outbox;
     @MockitoBean StudentClient students;
+    @MockitoBean FacultyRegistrationClient faculty;
     @MockitoBean GoogleIdentity google;
 
     @Test void issuesValidatedJwtAndProtectsPublicRegistrationRole() throws Exception {
@@ -127,6 +128,59 @@ class AuthApiTest {
         var identity=new GoogleIdentity("test-client");
         assertThrows(org.springframework.web.server.ResponseStatusException.class,()->identity.verify("invalid",null));
         assertThrows(org.springframework.web.server.ResponseStatusException.class,()->identity.verify("invalid","challenge"));
+    }
+
+
+    @Test void staffSignupRequiresAnAdminIssuedSingleUseInvitation() throws Exception {
+        var credentials=json.createObjectNode().put("email","admin@example.edu").put("password","DemoPassword1!");
+        var admin=mvc.perform(post("/auth/login").header("X-Portal-Request","same-origin")
+            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(credentials)))
+            .andExpect(status().isOk()).andReturn().getResponse().getCookie(edu.wtn.common.BusinessConfiguration.SESSION_COOKIE);
+        assertNotNull(admin);
+
+        String email="invited-faculty@example.edu";
+        var request=json.createObjectNode().put("email",email).put("role","FACULTY");
+        var create=post("/auth/staff-invitations").header("X-Portal-Request","same-origin")
+            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request));
+        mvc.perform(create).andExpect(status().isUnauthorized());
+        var invitation=mvc.perform(create.cookie(admin)).andExpect(status().isCreated()).andReturn();
+        String code=json.readTree(invitation.getResponse().getContentAsString()).path("code").asText();
+
+        var signup=request.deepCopy().put("code",code).put("password","DemoPassword1!");
+        signup.putObject("facultyProfile").put("name","Invited Faculty").put("designation","Instructor").put("departmentId",1);
+        signup.put("role","ADMIN");
+        mvc.perform(staffSignup(signup)).andExpect(status().isForbidden());
+        signup.put("role","FACULTY").put("email","wrong@example.edu");
+        mvc.perform(staffSignup(signup)).andExpect(status().isForbidden());
+        signup.put("email",email);
+        mvc.perform(staffSignup(signup)).andExpect(status().isCreated());
+        mvc.perform(staffSignup(signup)).andExpect(status().isForbidden());
+        verify(faculty).register(new edu.wtn.common.Contracts.FacultyRegistration("Invited Faculty","Instructor",1,email));
+
+        credentials.put("email",email);
+        var login=mvc.perform(post("/auth/login").header("X-Portal-Request","same-origin")
+            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(credentials)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("FACULTY")).andReturn();
+        var staff=login.getResponse().getCookie(edu.wtn.common.BusinessConfiguration.SESSION_COOKIE);
+        mvc.perform(post("/auth/staff-invitations").cookie(staff).header("X-Portal-Request","same-origin")
+            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request)))
+            .andExpect(status().isForbidden());
+
+        String adminEmail="invited-admin@example.edu";
+        request.put("email",adminEmail).put("role","ADMIN");
+        var adminInvite=mvc.perform(post("/auth/staff-invitations").cookie(admin).header("X-Portal-Request","same-origin")
+            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(request)))
+            .andExpect(status().isCreated()).andReturn();
+        String adminCode=json.readTree(adminInvite.getResponse().getContentAsString()).path("code").asText();
+        var adminSignup=request.deepCopy().put("code",adminCode).put("password","DemoPassword1!");
+        mvc.perform(staffSignup(adminSignup)).andExpect(status().isCreated());
+        assertEquals(Account.Role.ADMIN,accounts.findById(adminEmail).orElseThrow().role);
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder staffSignup(
+        com.fasterxml.jackson.databind.JsonNode signup) throws Exception {
+        return post("/auth/register/staff").header("X-Portal-Request","same-origin")
+            .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(signup));
     }
 
     private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder googleLogin(

@@ -66,7 +66,7 @@ public class AuthService {
         return account;
     }
 
-    private static void validatePassword(String password) {
+    static void validatePassword(String password) {
         if (password.length()<10 || password.getBytes(StandardCharsets.UTF_8).length>72) {
             throw new ResponseStatusException(BAD_REQUEST,"Use at least 10 characters and at most 72 UTF-8 bytes for the password");
         }

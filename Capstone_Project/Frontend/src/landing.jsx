@@ -31,7 +31,7 @@ export function Landing(){
           <p className="hero-description">Courses, attendance, and results in one place.</p>
           <div className="hero-actions">
             <Link className="button" to={destination}>{user?accountAction:'Enter the portal'} <span aria-hidden="true">↗</span></Link>
-            {!user&&<Link className="text-link" to="/register">Register as a student <span aria-hidden="true">→</span></Link>}
+            {!user&&<Link className="text-link" to="/register">Create an account <span aria-hidden="true">→</span></Link>}
           </div>
         </div>
         <figure className="hero-visual">

@@ -77,14 +77,14 @@ class DemoSecurity {
             .authorizeHttpRequests(conf -> conf
                 .requestMatchers("/internal/**").denyAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/departments/catalogue").permitAll()
-                .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register", "/auth/logout", "/auth/google", "/auth/google/challenge").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register","/auth/register/staff", "/auth/logout", "/auth/google", "/auth/google/challenge").permitAll()
                 .requestMatchers(HttpMethod.POST,"/auth/google/profile").hasRole("ONBOARDING")
                 .requestMatchers(HttpMethod.GET,"/auth/me").hasAnyRole("ADMIN","FACULTY","STUDENT","ONBOARDING")
                 .anyRequest().hasAnyRole("ADMIN","FACULTY","STUDENT"))
             .oauth2ResourceServer(conf -> conf
                 .bearerTokenResolver(request -> {
                     String path = request.getServletPath();
-                    if (List.of("/auth/login", "/auth/logout", "/auth/register", "/auth/google", "/auth/google/challenge", "/actuator/health",
+                    if (List.of("/auth/login", "/auth/logout", "/auth/register","/auth/register/staff", "/auth/google", "/auth/google/challenge", "/actuator/health",
                         "/departments/catalogue").contains(path)) return null;
                     String token = bearer.resolve(request);
                     if (token != null) return token;

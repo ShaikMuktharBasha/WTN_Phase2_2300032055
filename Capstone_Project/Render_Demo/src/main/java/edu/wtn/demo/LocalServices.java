@@ -39,6 +39,11 @@ class LocalServices {
     }
 
     @Bean
+    edu.wtn.auth.FacultyRegistrationClient invitedFaculty(ObjectProvider<FacultyController> controller) {
+        return profile -> controller.getObject().registerInvited(profile);
+    }
+
+    @Bean
     Outbox localEvents(NotificationService notifications, ObjectMapper json) {
         // No scheduling or Kafka infrastructure is enabled in this process.
         return new Outbox(null, null, json, null) {

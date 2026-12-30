@@ -11,6 +11,7 @@ import java.util.Base64;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @io.swagger.v3.oas.annotations.tags.Tag(name="Authentication",description="Student registration, account credentials and browser sessions")
@@ -22,14 +23,23 @@ public class AuthController {
     private final SecureRandom random=new SecureRandom();
     private final boolean secureCookie;
     private final GoogleIdentity google;
+    private final StaffInvitations staff;
 
-    public AuthController(AuthService service,GoogleIdentity google,@Value("${portal.cookie.secure:false}") boolean secureCookie) {
-        this.service=service;this.google=google;this.secureCookie=secureCookie;
+    public AuthController(AuthService service,GoogleIdentity google,StaffInvitations staff,@Value("${portal.cookie.secure:false}") boolean secureCookie) {
+        this.service=service;this.google=google;this.staff=staff;this.secureCookie=secureCookie;
     }
 
     @io.swagger.v3.oas.annotations.Operation(summary="Register a student account",security={})
     @PostMapping("/auth/register") @ResponseStatus(HttpStatus.CREATED)
     public void register(@Valid @RequestBody Signup input) { service.register(input.profile(),input.password()); }
+
+    @PostMapping("/auth/staff-invitations") @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<StaffInvitations.Issued> inviteStaff(@Valid @RequestBody StaffInvitations.Request input) {
+        return ResponseEntity.status(HttpStatus.CREATED).cacheControl(CacheControl.noStore()).body(staff.issue(input));
+    }
+
+    @PostMapping("/auth/register/staff") @ResponseStatus(HttpStatus.CREATED)
+    public void registerStaff(@Valid @RequestBody StaffInvitations.Signup input) { staff.redeem(input); }
 
     @io.swagger.v3.oas.annotations.Operation(summary="Authenticate an account",security={})
     @PostMapping("/auth/login")
