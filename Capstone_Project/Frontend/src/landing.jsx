@@ -3,9 +3,9 @@ import {useAuth} from './auth';
 import {Brand} from './brand';
 
 const roles = [
-  {title:'Students', symbol:'↗', color:'peach', description:'Plan your semester, keep an eye on attendance, and see your published results in one place.'},
-  {title:'Faculty', symbol:'✦', color:'lilac', description:'Open your assigned course rosters, record attendance, and publish examination results.'},
-  {title:'Administrators', symbol:'◈', color:'sand', description:'Manage students, faculty, departments, and courses, and review institutional reports.'},
+  {title:'Students', symbol:'↗', color:'peach', description:'Enroll in courses, track attendance, and see published results.'},
+  {title:'Faculty', symbol:'✦', color:'lilac', description:'View rosters, record attendance, and publish results.'},
+  {title:'Administrators', symbol:'◈', color:'sand', description:'Manage academic records and review institutional reports.'},
 ];
 
 export function Landing(){
@@ -28,7 +28,7 @@ export function Landing(){
         <div className="hero-copy">
           <p className="eyebrow"><span aria-hidden="true"/> Academic portal</p>
           <h1>Campus life,<br/><em>connected.</em></h1>
-          <p className="hero-description">From choosing courses to checking your results, manage your academic journey in one place.</p>
+          <p className="hero-description">Manage courses, attendance, and results in one place.</p>
           <div className="hero-actions">
             <Link className="button" to={destination}>{user?'Open dashboard':'Enter the portal'} <span aria-hidden="true">↗</span></Link>
             {!user&&<Link className="text-link" to="/register">Register as a student <span aria-hidden="true">→</span></Link>}
@@ -36,7 +36,6 @@ export function Landing(){
         </div>
         <figure className="hero-visual">
           <img src="/campus-courtyard.webp" alt="Students walking together through a sunlit sandstone campus courtyard" width="1200" height="800" fetchpriority="high"/>
-          <figcaption><span aria-hidden="true">✦</span> TalentNext Student Portal</figcaption>
         </figure>
       </section>
       <section className="landing-access" id="access" aria-labelledby="access-title">
@@ -44,12 +43,11 @@ export function Landing(){
           <h2 id="access-title">A workspace for every role.</h2>
           <div className="role-grid">{roles.map(role=><article className="role-card" key={role.title}>
             <span className={'role-symbol '+role.color} aria-hidden="true">{role.symbol}</span>
-            <h3>{role.title}</h3>
-            <p>{role.description}</p>
+            <div><h3>{role.title}</h3><p>{role.description}</p></div>
           </article>)}</div>
         </div>
       </section>
     </main>
-    <footer className="public-width public-footer"><Brand/><span>Student Management System · TalentNext Capstone</span></footer>
+    <footer className="public-width public-footer">TalentNext Capstone · Student Management System</footer>
   </div>;
 }
