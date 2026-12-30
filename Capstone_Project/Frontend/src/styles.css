@@ -121,7 +121,7 @@ dialog p { margin-top: .5rem; }
 .toast button { color: white; }
 .entry { display: grid; grid-template-columns: minmax(16rem,.95fr) minmax(22rem,1.05fr); min-height:100dvh; }
 .entry-brand { display:flex; flex-direction:column; justify-content:space-between; min-height:29rem; color:white; padding:clamp(1.5rem,4vw,4rem);
-  background: linear-gradient(180deg,#25182ede 0%,#25182e38 48%,#25182ef5 100%), url('/campus-courtyard.webp') center/cover, var(--deep); }
+  background: linear-gradient(180deg,#25182ede 0%,#25182e38 48%,#25182ef5 100%), url('/campus-library.webp') center/cover, var(--deep); }
 .entry-brand .brand { align-self: flex-start; }
 .entry-story h2 { font: 600 clamp(2.45rem,5vw,5rem)/1.05 var(--display); letter-spacing: -.055em; }
 .entry-story em { color: var(--coral); }
@@ -167,9 +167,15 @@ dialog p { margin-top: .5rem; }
 .entry-registration .entry-switch { margin-top: .65rem; }
 @media(max-width:760px) {
   .entry-registration { grid-template-rows: auto 1fr; }
-  .entry-registration .entry-brand { min-height: 0; padding: .7rem 1rem; background: var(--deep); }
+  .entry-registration .entry-brand { min-height: 0; padding: .5rem 1rem; background: var(--deep); }
   .entry-registration .entry-story { display: none; }
-  .entry-registration .entry-form { align-self: start; max-width: 37rem; }
+  .entry-registration .entry-form { align-self: start; max-width: 37rem; padding-block: .65rem; }
+  .entry-registration .entry-card { margin-top: .4rem; padding: .75rem; }
+  .entry-registration h1 { margin-bottom: .6rem; }
+  .entry-registration .form-grid { row-gap: .35rem; }
+  .entry-registration .field { gap: .18rem; font-size: .82rem; }
+  .entry-registration form > .actions { margin-top: .65rem; }
+  .entry-registration .entry-switch { margin-top: .45rem; }
 }
 
 /* Public home */

@@ -35,7 +35,7 @@ export function Landing(){
           </div>
         </div>
         <figure className="hero-visual">
-          <img src="/campus-courtyard.webp" alt="Students walking together through a sunlit sandstone campus courtyard" width="1200" height="800" fetchpriority="high"/>
+          <img src="/campus-library.webp" alt="A university library with warm reading lamps and terracotta arches" width="1200" height="800" fetchpriority="high"/>
         </figure>
       </section>
       <section className="landing-access" id="access" aria-labelledby="access-title">
