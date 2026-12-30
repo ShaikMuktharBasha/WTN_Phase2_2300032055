@@ -19,3 +19,11 @@ A first request after inactivity may need time to wake the free service. Student
 ## Verify
 
 Build with mvn -f Capstone_Project/Render_Demo/pom.xml package. Check the service's health endpoint, then register, sign in and read the student profile through the Vercel URL. Use fictitious student information for this demo.
+
+## Optional Google sign-in
+
+Create a Web application OAuth client in [Google Auth Platform](https://console.cloud.google.com/auth/clients). Add the frontend origin, without a trailing slash or path, under Authorized JavaScript origins. For the hosted demo use https://wtn-student-portal-2300032055.vercel.app. For local Vite use http://localhost:5173. The Google Identity Services popup uses the public client ID and requires no client secret or redirect URI. If the consent screen is in Testing, add the intended Google accounts as test users.
+
+Set GOOGLE_OAUTH_CLIENT_ID to that client ID in [Render Environment](https://dashboard.render.com/web/srv-dcpjjdm8bjmc73equ2a0/env) and redeploy. For Docker Compose set the same variable in the capstone .env. The login page offers Google only when the backend has a client ID.
+
+Register a student profile with the same email, then select Continue with Google. Enter your portal password once to link the two accounts. Future Google sign-ins use the linked Google identity. Admin and faculty accounts use password sign-in.

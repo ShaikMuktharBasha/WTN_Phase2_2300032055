@@ -127,6 +127,7 @@ services:
     environment:
       <<: *portal-env
       MYSQL_USER: portal_auth
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
     ports: ["127.0.0.1:8084:8084"]
     healthcheck:
       test: ["CMD","curl","-fsS","http://localhost:8084/actuator/health"]

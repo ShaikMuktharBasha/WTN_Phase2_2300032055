@@ -77,6 +77,36 @@ public class AuthService {
             !passwords.matches(password,account==null?dummyHash:account.passwordHash) || account==null || !account.active) {
             throw new ResponseStatusException(UNAUTHORIZED,"Invalid email or password");
         }
+        return session(account);
+    }
+
+    Session loginWithGoogle(GoogleIdentity.Claims identity,String password) {
+        var linked=accounts.findByGoogleSubject(identity.subject()).orElse(null);
+        if (linked!=null) {
+            requireActiveStudent(linked);
+            return session(linked);
+        }
+
+        var account=accounts.findById(Access.email(identity.email())).orElse(null);
+        requireActiveStudent(account);
+        if (account.googleSubject!=null) throw new ResponseStatusException(CONFLICT,"A different Google account is already linked");
+        if (password==null) return null;
+        if (password.getBytes(StandardCharsets.UTF_8).length>72 || !passwords.matches(password,account.passwordHash)) {
+            throw new ResponseStatusException(UNAUTHORIZED,"Incorrect portal password");
+        }
+        if (accounts.linkGoogle(account.email,identity.subject())!=1) {
+            throw new ResponseStatusException(CONFLICT,"The account link changed. Start Google sign-in again");
+        }
+        return session(account);
+    }
+
+    private static void requireActiveStudent(Account account) {
+        if (account==null || !account.active || account.role!=Account.Role.STUDENT) {
+            throw new ResponseStatusException(FORBIDDEN,"Google sign-in requires an active student account with the same email");
+        }
+    }
+
+    private Session session(Account account) {
         Instant now=Instant.now();
         var claims=JwtClaimsSet.builder().issuer(BusinessConfiguration.ISSUER).subject(account.email)
             .issuedAt(now).expiresAt(now.plus(lifetime)).claim("role",account.role.name()).build();

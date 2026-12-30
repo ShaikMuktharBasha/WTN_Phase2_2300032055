@@ -1,6 +1,7 @@
 import {createContext,useContext,useEffect,useState} from 'react';
 import {Link,Navigate,Outlet,useLocation,useNavigate} from 'react-router-dom';
 import {Brand} from './brand';
+import {GoogleSignIn} from './google';
 import {api} from './api';
 import {Editor,Remote,options,useApi,useToast} from './ui';
 
@@ -13,15 +14,15 @@ export function AuthProvider({children}){
   useEffect(()=>{
     const controller=new AbortController();
     api.get('/auth/me',{signal:controller.signal}).then(({data})=>{
-      if(!controller.signal.aborted)setSession({loading:false,user:data,error:false});
+      if(!controller.signal.aborted)setSession(current=>current.loading?{loading:false,user:data,error:false}:current);
     }).catch(error=>{
-      if(!controller.signal.aborted)setSession({loading:false,user:null,error:error.response?.status!==401});
+      if(!controller.signal.aborted)setSession(current=>current.loading?{loading:false,user:null,error:error.response?.status!==401}:current);
     });
     return ()=>controller.abort();
   },[attempt]);
   useEffect(()=>{
     const id=api.interceptors.response.use(response=>response,error=>{
-      if(error.response?.status===401 && !['/auth/login','/auth/register','/auth/me'].includes(error.config?.url)){
+      if(error.response?.status===401 && !['/auth/login','/auth/register','/auth/me','/auth/google','/auth/google/challenge'].includes(error.config?.url)){
         setSession({loading:false,user:null,error:false});
       }
       return Promise.reject(error);
@@ -32,11 +33,17 @@ export function AuthProvider({children}){
     const {data}=await api.post('/auth/login',input);
     setSession({loading:false,user:data,error:false});
   };
+  const googleLogin=async (credential,password)=>{
+    const {data,status}=await api.post('/auth/google',{credential,password});
+    if(status===202)return false;
+    setSession({loading:false,user:data,error:false});
+    return true;
+  };
   const logout=async ()=>{
     await api.post('/auth/logout');
     setSession({loading:false,user:null,error:false});
   };
-  return <Auth.Provider value={{...session,login,logout,retry:()=>{setSession({loading:true,user:null,error:false});setAttempt(value=>value+1);}}}>{children}</Auth.Provider>;
+  return <Auth.Provider value={{...session,login,googleLogin,logout,retry:()=>{setSession({loading:true,user:null,error:false});setAttempt(value=>value+1);}}}>{children}</Auth.Provider>;
 }
 
 export function Guard({allow}){
@@ -66,12 +73,13 @@ function Gate({title,prompt,to,link,children}){
 }
 
 export function Login(){
-  const {user,login}=useAuth();
+  const {user,login,googleLogin}=useAuth();
   const location=useLocation();
   if(user)return <Navigate to={location.state?.from||'/dashboard'} replace/>;
   return <Gate title="Sign in" prompt="New student?" to="/register" link="Create an account">
     <Editor fields={[{name:'email',label:'Email',type:'email',autoComplete:'username'},{name:'password',label:'Password',type:'password',maxLength:72,autoComplete:'current-password'}]}
       submit={login} label="Sign in"/>
+    <GoogleSignIn onSignIn={googleLogin}/>
   </Gate>;
 }
 

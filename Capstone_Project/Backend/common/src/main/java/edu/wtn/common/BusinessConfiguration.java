@@ -97,13 +97,13 @@ public class BusinessConfiguration {
                     .requestMatchers("/actuator/health","/v3/api-docs/**","/swagger-ui/**","/swagger-ui.html").permitAll()
                     .requestMatchers("/error").permitAll()
                     .requestMatchers("/internal/**").hasRole("INTERNAL");
-                if ("auth-service".equals(service)) access.requestMatchers(HttpMethod.POST, "/auth/login","/auth/register","/auth/logout").permitAll();
+                if ("auth-service".equals(service)) access.requestMatchers(HttpMethod.POST, "/auth/login","/auth/register","/auth/logout","/auth/google","/auth/google/challenge").permitAll();
                 if ("course-service".equals(service)) access.requestMatchers(HttpMethod.GET,"/departments/catalogue").permitAll();
                 access.anyRequest().authenticated();
             })
             .oauth2ResourceServer(oauth -> oauth.bearerTokenResolver(request -> {
                 if (path(request).startsWith("/internal/")) return null;
-                if (List.of("/auth/login","/auth/register","/auth/logout","/departments/catalogue").contains(path(request))) return null;
+                if (List.of("/auth/login","/auth/register","/auth/logout","/auth/google","/auth/google/challenge","/departments/catalogue").contains(path(request))) return null;
                 String header = bearer.resolve(request);
                 if (header != null) return header;
                 var cookies = request.getCookies();
@@ -132,7 +132,7 @@ public class BusinessConfiguration {
                     throws IOException,ServletException {
                     boolean unsafe = !List.of("GET","HEAD","OPTIONS").contains(req.getMethod());
                     boolean cookieOnly = req.getHeader("Authorization") == null && req.getCookies() != null;
-                    boolean authAction = List.of("/auth/login","/auth/register","/auth/logout").contains(path(req));
+                    boolean authAction = List.of("/auth/login","/auth/register","/auth/logout","/auth/google","/auth/google/challenge").contains(path(req));
                     if (unsafe && !path(req).startsWith("/internal/") && (cookieOnly || authAction)
                         && !"same-origin".equals(req.getHeader(BROWSER_HEADER))) {
                         reject(res,403,"Missing same-origin request header");

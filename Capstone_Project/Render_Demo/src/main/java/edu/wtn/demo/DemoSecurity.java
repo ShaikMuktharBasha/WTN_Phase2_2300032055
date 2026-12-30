@@ -76,12 +76,12 @@ class DemoSecurity {
             .authorizeHttpRequests(conf -> conf
                 .requestMatchers("/internal/**").denyAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/departments/catalogue").permitAll()
-                .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register", "/auth/logout").permitAll()
+                .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register", "/auth/logout", "/auth/google", "/auth/google/challenge").permitAll()
                 .anyRequest().authenticated())
             .oauth2ResourceServer(conf -> conf
                 .bearerTokenResolver(request -> {
                     String path = request.getServletPath();
-                    if (List.of("/auth/login", "/auth/logout", "/auth/register", "/actuator/health",
+                    if (List.of("/auth/login", "/auth/logout", "/auth/register", "/auth/google", "/auth/google/challenge", "/actuator/health",
                         "/departments/catalogue").contains(path)) return null;
                     String token = bearer.resolve(request);
                     if (token != null) return token;

@@ -2,6 +2,9 @@ package edu.wtn.auth;
 
 
 import org.junit.jupiter.api.Test;
+import jakarta.servlet.http.Cookie;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import static org.mockito.Mockito.when;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,6 +30,7 @@ class AuthApiTest {
     @Autowired com.fasterxml.jackson.databind.ObjectMapper json;
     @MockitoBean Outbox outbox;
     @MockitoBean StudentClient students;
+    @MockitoBean GoogleIdentity google;
 
     @Test void issuesValidatedJwtAndProtectsPublicRegistrationRole() throws Exception {
         String credentials="{\"email\":\"admin@example.edu\",\"password\":\"DemoPassword1!\"}";
@@ -44,5 +48,53 @@ class AuthApiTest {
             .andExpect(status().isUnauthorized());
         mvc.perform(post("/auth/register").header("X-Portal-Request","same-origin").contentType(MediaType.APPLICATION_JSON)
             .content("{\"profile\":{},\"password\":\"DemoPassword1!\",\"role\":\"ADMIN\"}")).andExpect(status().isBadRequest());
+    }
+
+    @Test void googleLinksAStudentOnlyWhenTheyConfirmTheirPortalPassword() throws Exception {
+        var account=new Account();
+        account.email="google-student@example.edu";
+        account.passwordHash=new BCryptPasswordEncoder().encode("DemoPassword1!");
+        account.role=Account.Role.STUDENT;
+        account.active=true;
+        accounts.save(account);
+
+        when(google.enabled()).thenReturn(true);
+        when(google.clientId()).thenReturn("test-client");
+        var challenge=mvc.perform(post("/auth/google/challenge").header("X-Portal-Request","same-origin"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.clientId").value("test-client"))
+            .andExpect(header().string("Set-Cookie",org.hamcrest.Matchers.containsString("HttpOnly"))).andReturn();
+        String nonce=json.readTree(challenge.getResponse().getContentAsString()).get("nonce").asText();
+        when(google.verify("student-credential",nonce)).thenReturn(new GoogleIdentity.Claims("student-subject",account.email));
+        when(google.verify("admin-credential",nonce)).thenReturn(new GoogleIdentity.Claims("admin-subject","admin@example.edu"));
+
+        mvc.perform(post("/auth/google").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"credential\":\"student-credential\"}")).andExpect(status().isForbidden());
+        mvc.perform(googleLogin(nonce,"admin-credential",null)).andExpect(status().isForbidden());
+        mvc.perform(googleLogin(nonce,"student-credential",null)).andExpect(status().isAccepted());
+        assertNull(accounts.findById(account.email).orElseThrow().googleSubject);
+        mvc.perform(googleLogin(nonce,"student-credential","WrongPassword")).andExpect(status().isUnauthorized());
+        var login=mvc.perform(googleLogin(nonce,"student-credential","DemoPassword1!"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("STUDENT")).andReturn();
+        assertNotNull(login.getResponse().getCookie(edu.wtn.common.BusinessConfiguration.SESSION_COOKIE));
+        assertEquals("student-subject",accounts.findById(account.email).orElseThrow().googleSubject);
+
+        when(google.verify("student-credential",nonce)).thenReturn(new GoogleIdentity.Claims("student-subject","changed@example.edu"));
+        mvc.perform(googleLogin(nonce,"student-credential",null))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(account.email));
+    }
+
+    @Test void googleVerificationRejectsMissingChallengeAndInvalidToken() {
+        var identity=new GoogleIdentity("test-client");
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,()->identity.verify("invalid",null));
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,()->identity.verify("invalid","challenge"));
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder googleLogin(
+        String nonce,String credential,String password) throws Exception {
+        var body=json.createObjectNode().put("credential",credential);
+        if (password!=null) body.put("password",password);
+        return post("/auth/google").header("X-Portal-Request","same-origin")
+            .cookie(new Cookie("portal_google_nonce",nonce)).contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsString(body));
     }
 }

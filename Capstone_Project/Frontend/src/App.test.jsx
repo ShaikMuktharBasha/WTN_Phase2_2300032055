@@ -1,5 +1,5 @@
 import {afterEach,expect,test,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen,within} from '@testing-library/react';
+import {act,cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {App} from './App';
 import {api} from './api';
@@ -11,13 +11,14 @@ test('redirects an anonymous user and submits validated credentials to the API',
     if(url==='/auth/me')return Promise.reject({response:{status:401}});
     return Promise.resolve({data:[]});
   });
-  const send=vi.spyOn(api,'post').mockResolvedValue({data:{email:'student@example.edu',role:'STUDENT'}});
+  const send=vi.spyOn(api,'post').mockImplementation(url=>Promise.resolve(url.endsWith('/challenge')
+    ?{status:204}:{data:{email:'student@example.edu',role:'STUDENT'}}));
   render(<MemoryRouter initialEntries={['/enrollment']} future={{v7_startTransition:true,v7_relativeSplatPath:true}}><App/></MemoryRouter>);
   await screen.findByRole('heading',{name:'Sign in'});
   const email=screen.getByLabelText('Email');
   fireEvent.change(email,{target:{value:'invalid'}});
   expect(email.validity.typeMismatch).toBe(true);
-  expect(send).not.toHaveBeenCalled();
+  expect(send).not.toHaveBeenCalledWith('/auth/login',expect.anything());
   fireEvent.change(email,{target:{value:'student@example.edu'}});
   fireEvent.change(screen.getByLabelText('Password'),{target:{value:'DemoPassword1!'}});
   fireEvent.click(screen.getByRole('button',{name:'Sign in'}));
@@ -67,4 +68,31 @@ test('sends a returning signed-in student from the landing page to the dashboard
   fireEvent.click(await within(nav).findByRole('link',{name:'Open dashboard'}));
   expect(await screen.findByRole('heading',{name:'Student dashboard'})).toBeTruthy();
   expect(await screen.findByText('Welcome, Demo Student.')).toBeTruthy();
+});
+
+test('confirms a portal password before linking a first Google sign-in',async ()=>{
+  vi.spyOn(api,'get').mockImplementation(url=>Promise.resolve({data:{
+    '/students/me':{studentName:'Google Student'},
+    '/enrollments/me':[],
+    '/attendance/me':{overall:{percentage:0,sessions:0},courses:[]},
+    '/results/me':{cgpa:0,semesters:[]},
+  }[url]}));
+  const send=vi.spyOn(api,'post').mockImplementation((url,body)=>Promise.resolve(
+    url.endsWith('/challenge')?{data:{clientId:'test-client',nonce:'test-nonce'}}
+      :body.password?{status:200,data:{email:'student@example.edu',role:'STUDENT'}}:{status:202}));
+  const initialize=vi.fn();
+  vi.stubGlobal('google',{accounts:{id:{initialize,renderButton:vi.fn()}}});
+  try {
+    render(<MemoryRouter initialEntries={['/login']} future={{v7_startTransition:true,v7_relativeSplatPath:true}}><App/></MemoryRouter>);
+    await waitFor(()=>expect(document.querySelector('script[src="https://accounts.google.com/gsi/client"]')).toBeTruthy());
+    fireEvent.load(document.querySelector('script[src="https://accounts.google.com/gsi/client"]'));
+    await waitFor(()=>expect(initialize).toHaveBeenCalled());
+    await act(()=>initialize.mock.calls[0][0].callback({credential:'test-credential'}));
+    fireEvent.change(await screen.findByLabelText('Portal password'),{target:{value:'DemoPassword1!'}});
+    fireEvent.click(screen.getByRole('button',{name:'Link and sign in'}));
+    expect(await screen.findByRole('heading',{name:'Student dashboard'})).toBeTruthy();
+    expect(send).toHaveBeenCalledWith('/auth/google',{credential:'test-credential',password:'DemoPassword1!'});
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

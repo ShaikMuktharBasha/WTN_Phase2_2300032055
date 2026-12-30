@@ -130,6 +130,8 @@ dialog p { margin-top: .5rem; }
 .entry-home:hover,.text-link:hover,.public-section-link:hover { text-decoration:underline; }
 .entry-card { margin-top: 1rem; padding:clamp(1.15rem,3.5vw,2.4rem); background:var(--paper); border:1px solid var(--line); border-radius:1.2rem; box-shadow:0 16px 48px #30213c0c; }
 .entry-card h1 { margin-bottom: 1.2rem; }
+.google-signin { border-top:1px solid var(--line); margin-top:1rem; padding-top:1rem; }
+.google-signin > p { color:var(--muted); margin-block:.35rem .8rem; }
 .entry-card .entry-switch { margin-top: 1.15rem; color:var(--muted); }
 .entry-switch a { text-decoration:underline; font-weight: 650; }
 .entry-card form:has(input[autocomplete="current-password"]) .form-grid { grid-template-columns: 1fr; }

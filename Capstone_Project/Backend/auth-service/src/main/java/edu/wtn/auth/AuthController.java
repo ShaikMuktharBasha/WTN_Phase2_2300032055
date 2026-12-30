@@ -6,6 +6,8 @@ import edu.wtn.common.Contracts.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.Duration;
+import java.security.SecureRandom;
+import java.util.Base64;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.security.core.Authentication;
@@ -15,10 +17,14 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 public class AuthController {
     private final AuthService service;
+    private static final String GOOGLE_NONCE_COOKIE="portal_google_nonce";
+    private static final Duration GOOGLE_CHALLENGE_LIFETIME=Duration.ofMinutes(10);
+    private final SecureRandom random=new SecureRandom();
     private final boolean secureCookie;
+    private final GoogleIdentity google;
 
-    public AuthController(AuthService service,@Value("${portal.cookie.secure:false}") boolean secureCookie) {
-        this.service=service;this.secureCookie=secureCookie;
+    public AuthController(AuthService service,GoogleIdentity google,@Value("${portal.cookie.secure:false}") boolean secureCookie) {
+        this.service=service;this.google=google;this.secureCookie=secureCookie;
     }
 
     @io.swagger.v3.oas.annotations.Operation(summary="Register a student account",security={})
@@ -31,9 +37,37 @@ public class AuthController {
         @RequestHeader(name="X-Portal-Client",defaultValue="browser") String client) {
         var login=service.login(input.email(),input.password());
         if ("cli".equals(client)) return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(login);
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).header(HttpHeaders.SET_COOKIE,
-            cookie(login.token(),Duration.ofSeconds(login.expiresIn())))
+        return browserSession(login).body(new Identity(login.email(),login.role()));
+    }
+
+    @PostMapping("/auth/google/challenge")
+    public ResponseEntity<GoogleChallenge> googleChallenge() {
+        if (!google.enabled()) return ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build();
+        byte[] buffer=new byte[32];
+        random.nextBytes(buffer);
+        String nonce=Base64.getUrlEncoder().withoutPadding().encodeToString(buffer);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+            .header(HttpHeaders.SET_COOKIE,googleNonceCookie(nonce,GOOGLE_CHALLENGE_LIFETIME))
+            .body(new GoogleChallenge(google.clientId(),nonce));
+    }
+
+    @PostMapping("/auth/google")
+    public ResponseEntity<?> googleLogin(@Valid @RequestBody GoogleCredential input,
+        @CookieValue(name=GOOGLE_NONCE_COOKIE,required=false) String nonce) {
+        var login=service.loginWithGoogle(google.verify(input.credential(),nonce),input.password());
+        if (login==null) return ResponseEntity.accepted().cacheControl(CacheControl.noStore()).build();
+        return browserSession(login).header(HttpHeaders.SET_COOKIE,googleNonceCookie("",Duration.ZERO))
             .body(new Identity(login.email(),login.role()));
+    }
+
+    private ResponseEntity.BodyBuilder browserSession(AuthService.Session login) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).header(HttpHeaders.SET_COOKIE,
+            cookie(login.token(),Duration.ofSeconds(login.expiresIn())));
+    }
+
+    private String googleNonceCookie(String nonce,Duration age) {
+        return ResponseCookie.from(GOOGLE_NONCE_COOKIE,nonce).httpOnly(true).secure(secureCookie)
+            .sameSite("Strict").path("/api/auth/google").maxAge(age).build().toString();
     }
 
     @io.swagger.v3.oas.annotations.Operation(summary="Read the current account identity")
@@ -60,4 +94,6 @@ public class AuthController {
     public record Signup(@NotNull @Valid Registration profile,@NotBlank @Size(min=10,max=72) String password) {}
     public record Credentials(@NotBlank @Email @Size(max=254) String email,@NotBlank @Size(max=72) String password) {}
     public record Identity(String email,String role) {}
+    public record GoogleChallenge(String clientId,String nonce) {}
+    public record GoogleCredential(@NotBlank @Size(max=8192) String credential,@Size(max=72) String password) {}
 }
