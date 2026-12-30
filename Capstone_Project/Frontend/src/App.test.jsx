@@ -1,5 +1,5 @@
 import {afterEach,expect,test,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,within} from '@testing-library/react';
 import {MemoryRouter} from 'react-router-dom';
 import {App} from './App';
 import {api} from './api';
@@ -43,4 +43,28 @@ test('shows required registration fields and a department from the API',async ()
   expect(roll.validity.patternMismatch).toBe(true);
   fireEvent.change(roll,{target:{value:'CS-1001'}});
   expect(roll.validity.patternMismatch).toBe(false);
+});
+
+test('shows the public landing page and links to login and registration',async ()=>{
+  vi.spyOn(api,'get').mockRejectedValue({response:{status:401}});
+  render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><App/></MemoryRouter>);
+  expect(screen.getByRole('heading',{name:'Campus life, connected.'})).toBeTruthy();
+  expect(screen.getByRole('link',{name:'Register as a student'}).getAttribute('href')).toBe('/register');
+  fireEvent.click(screen.getByRole('link',{name:'Enter the portal'}));
+  expect(await screen.findByRole('heading',{name:'Sign in'})).toBeTruthy();
+});
+
+test('sends a returning signed-in student from the landing page to the dashboard',async ()=>{
+  vi.spyOn(api,'get').mockImplementation(url=>Promise.resolve({data:{
+    '/auth/me':{email:'student@example.edu',role:'STUDENT'},
+    '/students/me':{studentName:'Demo Student'},
+    '/enrollments/me':[],
+    '/attendance/me':{overall:{percentage:90,sessions:10},courses:[]},
+    '/results/me':{cgpa:8.5,semesters:[]},
+  }[url]}));
+  render(<MemoryRouter future={{v7_startTransition:true,v7_relativeSplatPath:true}}><App/></MemoryRouter>);
+  const nav=screen.getByRole('navigation',{name:'Home navigation'});
+  fireEvent.click(await within(nav).findByRole('link',{name:'Open dashboard'}));
+  expect(await screen.findByRole('heading',{name:'Student dashboard'})).toBeTruthy();
+  expect(await screen.findByText('Welcome, Demo Student.')).toBeTruthy();
 });

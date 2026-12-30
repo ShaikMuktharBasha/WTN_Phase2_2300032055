@@ -38,8 +38,8 @@ export function Remote({resource,children}){
   return resource.data==null?null:children(resource.data);
 }
 
-export function Page({title,description,actions,children}){
-  return <><div className="page-title"><div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{actions&&<div className="actions">{actions}</div>}</div>{children}</>;
+export function Page({title,description,actions,children,overview=false}){
+  return <><div className={overview?'page-title dashboard-banner':'page-title'}><div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{actions&&<div className="actions">{actions}</div>}</div>{children}</>;
 }
 
 export function Panel({title,children,actions}){
@@ -66,7 +66,7 @@ export function Confirm({message,onCancel,onConfirm,busy}){
 
 export function Field({field,value,onChange}){
   const id=useId();
-  const {name,label,type='text',options,required=true,min,max,minLength,maxLength,pattern,disabled,help}=field;
+  const {name,label,type='text',options,required=true,min,max,minLength,maxLength,pattern,disabled,help,autoComplete}=field;
   const attrs={id,name,required,disabled,'aria-labelledby':id+'-label','aria-describedby':help?id+'-help':undefined};
   return <label className={'field '+(type==='textarea'?'full':'')} htmlFor={id}><span id={id+'-label'}>{label}</span>
     {type==='checkbox' ? <input {...attrs} required={false} type="checkbox" checked={Boolean(value)} onChange={event=>onChange(event.target.checked)}/>
@@ -75,7 +75,7 @@ export function Field({field,value,onChange}){
       {options.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}
     </select>
     : type==='textarea' ? <textarea {...attrs} maxLength={maxLength} value={value??''} onChange={event=>onChange(event.target.value)}/>
-    : <input {...attrs} type={type} min={min} max={max} minLength={minLength} maxLength={maxLength} pattern={pattern}
+    : <input {...attrs} type={type} min={min} max={max} minLength={minLength} maxLength={maxLength} pattern={pattern} autoComplete={autoComplete}
       value={value??''} onChange={event=>onChange(type==='number'&&event.target.value!==''?Number(event.target.value):event.target.value)}/>}
     {help&&<small id={id+'-help'}>{help}</small>}
   </label>;

@@ -1,13 +1,15 @@
 import {useState} from 'react';
-import {Link,NavLink,Outlet,Route,Routes,useNavigate} from 'react-router-dom';
+import {Link,NavLink,Outlet,Route,Routes,useLocation,useNavigate} from 'react-router-dom';
 import {AuthProvider,Guard,Login,Register,useAuth} from './auth';
 import {Courses,Departments,Faculty,Profile,Students} from './admin';
 import {Attendance,Dashboard,Enrollment,Notifications,Reports,Roster,StaffAcademic,Transcript} from './academic';
+import {Brand} from './brand';
+import {Landing} from './landing';
 import {errorMessage} from './api';
 import {Page,Panel,ToastProvider,useApi,useToast} from './ui';
 
 const links=[
-  ['Overview','/',['ADMIN','FACULTY','STUDENT'],'◈'],
+  ['Overview','/dashboard',['ADMIN','FACULTY','STUDENT'],'◈'],
   ['Students','/students',['ADMIN'],'▤'],
   ['Departments','/departments',['ADMIN'],'▥'],
   ['Courses','/courses',['ADMIN'],'▣'],
@@ -29,6 +31,9 @@ function Layout(){
   const [open,setOpen]=useState(false);
   const [signingOut,setSigningOut]=useState(false);
   const navigate=useNavigate();
+  const {pathname}=useLocation();
+  const current=links.find(([,path])=>pathname===path||pathname.startsWith(path+'/'));
+  const role=user.role[0]+user.role.slice(1).toLowerCase();
   const toast=useToast();
   async function signOut(){
     setSigningOut(true);
@@ -39,10 +44,10 @@ function Layout(){
   return <div className={'layout'+(collapsed?' collapsed':'')+(open?' menu-open':'')}>
     <a className="skip" href="#content">Skip to content</a>
     <aside id="portal-sidebar" className="sidebar">
-      <Link to="/" className="brand" onClick={()=>setOpen(false)}><span className="brand-symbol" aria-hidden="true">T</span>
-        <span className="brand-copy">TalentNext<small>Student portal</small></span></Link>
+      <Brand to="/dashboard" onClick={()=>setOpen(false)}/>
+      <p className="nav-caption">Workspace</p>
       <nav aria-label="Portal navigation">{links.filter(link=>link[2].includes(user.role)).map(([label,to,,symbol])=>
-        <NavLink end={to==='/'} to={to} key={to} title={label} onClick={()=>setOpen(false)}>
+        <NavLink end={to==='/dashboard'} to={to} key={to} title={label} onClick={()=>setOpen(false)}>
           <span aria-hidden="true" className="nav-icon">{symbol}</span><span className="nav-label">{label}</span>
         </NavLink>)}</nav>
     </aside>
@@ -50,7 +55,8 @@ function Layout(){
     <div className="content-frame"><header className="topbar">
       <button className="quiet menu-desktop" aria-controls="portal-sidebar" aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}>☰ <span>Menu</span></button>
       <button className="quiet menu-mobile" aria-controls="portal-sidebar" aria-expanded={open} onClick={()=>setOpen(!open)}>☰ Menu</button>
-      <div className="session"><div><strong>{user.role[0]+user.role.slice(1).toLowerCase()}</strong><small>{user.email}</small></div>
+      <div className="breadcrumb"><span>Portal</span><span aria-hidden="true">/</span><strong>{current?.[0]??'Workspace'}</strong></div>
+      <div className="session"><span className="avatar" aria-hidden="true">{user.email[0].toUpperCase()}</span><div className="session-copy"><strong>{role}</strong><small>{user.email}</small></div>
         <button className="secondary" onClick={signOut} disabled={signingOut}>Sign out</button></div>
     </header><main id="content" className="content"><Outlet/></main></div>
   </div>;
@@ -68,15 +74,16 @@ function About(){
 }
 
 function Message({title,description}){
-  return <div className="message"><h1>{title}</h1><p>{description}</p><Link className="button" to="/">Return to dashboard</Link></div>;
+  return <div className="message"><h1>{title}</h1><p>{description}</p><Link className="button" to="/dashboard">Return to dashboard</Link><Link className="text-link" to="/">Portal home <span aria-hidden="true">→</span></Link></div>;
 }
 
 export function App(){return <ToastProvider><AuthProvider><Routes>
+  <Route index element={<Landing/>}/>
   <Route path="/login" element={<Login/>}/>
   <Route path="/register" element={<Register/>}/>
   <Route path="/unauthorized" element={<Message title="Access denied" description="Your role does not have access to this page."/>}/>
   <Route element={<Guard/>}><Route element={<Layout/>}>
-    <Route index element={<Dashboard/>}/>
+    <Route path="dashboard" element={<Dashboard/>}/>
     <Route path="attendance" element={<Attendance/>}/>
     <Route path="reports" element={<Reports/>}/>
     <Route path="notifications" element={<Notifications/>}/>

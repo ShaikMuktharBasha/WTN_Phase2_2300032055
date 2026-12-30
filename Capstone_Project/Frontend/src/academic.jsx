@@ -237,7 +237,7 @@ function AdminDashboard(){
   const analytics=useApi('/reports/departments');
   const departments=useApi('/departments');
   const label=id=>departments.data?.find(item=>item.id===id)?.name??'Department '+id;
-  return <Page title="Admin dashboard" description="Academic operations across your institution." actions={<Link className="button" to="/students">Student directory</Link>}>
+  return <Page overview title="Admin dashboard" description="Academic operations across your institution." actions={<Link className="button" to="/students">Student directory</Link>}>
     <div className="metrics"><Remote resource={students}>{data=><Metric label="Students" value={data.page.totalElements}/>}</Remote>
       <Remote resource={courses}>{data=><Metric label="Courses" value={data.length}/>}</Remote>
       <Remote resource={faculty}>{data=><Metric label="Faculty" value={data.length}/>}</Remote></div>
@@ -247,7 +247,7 @@ function AdminDashboard(){
 function FacultyDashboard(){
   const profile=useApi('/faculty/me');
   const courses=useApi(profile.data?'/faculty/'+profile.data.id+'/courses':null);
-  return <Page title="Faculty dashboard" description={profile.data?'Welcome, '+profile.data.name+'.':'Manage your courses and academic records.'}
+  return <Page overview title="Faculty dashboard" description={profile.data?'Welcome, '+profile.data.name+'.':'Manage your courses and academic records.'}
     actions={<Link className="button" to="/assigned-courses">View rosters</Link>}>
     {profile.error&&<Remote resource={profile}>{()=>null}</Remote>}
     <Panel title="Assigned courses"><Remote resource={courses}>{rows=><DataTable search={false} rows={rows} columns={[col('code','Code'),col('name','Course'),
@@ -260,7 +260,7 @@ function StudentDashboard(){
   const enrollments=useApi('/enrollments/me');
   const attendance=useApi('/attendance/me');
   const results=useApi('/results/me');
-  return <Page title="Student dashboard" description={profile.data?'Welcome, '+profile.data.studentName+'.':'Your academic overview.'}
+  return <Page overview title="Student dashboard" description={profile.data?'Welcome, '+profile.data.studentName+'.':'Your academic overview.'}
     actions={<Link className="button" to="/enrollment">Browse courses</Link>}>
     {profile.error&&<Remote resource={profile}>{()=>null}</Remote>}
     <div className="metrics"><Remote resource={enrollments}>{rows=><Metric label="Active credits" value={rows.filter(row=>row.active).reduce((sum,row)=>sum+row.course.credits,0)}/>}</Remote>

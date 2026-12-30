@@ -1,5 +1,6 @@
 import {createContext,useContext,useEffect,useState} from 'react';
 import {Link,Navigate,Outlet,useLocation,useNavigate} from 'react-router-dom';
+import {Brand} from './brand';
 import {api} from './api';
 import {Editor,Remote,options,useApi,useToast} from './ui';
 
@@ -48,20 +49,28 @@ export function Guard({allow}){
 }
 
 function Gate({title,prompt,to,link,children}){
-  return <main className="entry"><aside className="entry-brand">
-    <div className="brand-symbol" aria-hidden="true">T</div><div className="brand-name">TalentNext</div>
-    <h2>Student<br/>Management</h2><p>Course enrollment, attendance and academic results.</p>
-  </aside><section className="entry-form">
-    <h1>{title}</h1>{children}<p>{prompt} <Link to={to}>{link}</Link></p>
-  </section></main>;
+  return <main className="entry">
+    <aside className="entry-brand">
+      <Brand/>
+      <div className="entry-story">
+        <h2>Make the most of<br/><em>your semester.</em></h2>
+      </div>
+    </aside>
+    <section className="entry-form">
+      <Link className="entry-home" to="/"><span aria-hidden="true">←</span> Portal home</Link>
+      <div className="entry-card">
+        <h1>{title}</h1>{children}<p className="entry-switch">{prompt} <Link to={to}>{link}</Link></p>
+      </div>
+    </section>
+  </main>;
 }
 
 export function Login(){
   const {user,login}=useAuth();
   const location=useLocation();
-  if(user)return <Navigate to={location.state?.from||'/'} replace/>;
+  if(user)return <Navigate to={location.state?.from||'/dashboard'} replace/>;
   return <Gate title="Sign in" prompt="New student?" to="/register" link="Create an account">
-    <Editor fields={[{name:'email',label:'Email',type:'email'},{name:'password',label:'Password',type:'password',maxLength:72}]}
+    <Editor fields={[{name:'email',label:'Email',type:'email',autoComplete:'username'},{name:'password',label:'Password',type:'password',maxLength:72,autoComplete:'current-password'}]}
       submit={login} label="Sign in"/>
   </Gate>;
 }
@@ -81,7 +90,7 @@ export function Register(){
   const navigate=useNavigate();
   const toast=useToast();
   return <Gate title="Student registration" prompt="Already registered?" to="/login" link="Sign in">
-    <Remote resource={departments}>{data=><Editor fields={[...studentFields(data),{name:'password',label:'Password',type:'password',minLength:10,maxLength:72}]}
+    <Remote resource={departments}>{data=><Editor fields={[...studentFields(data),{name:'password',label:'Password',type:'password',minLength:10,maxLength:72,autoComplete:'new-password'}]}
       initial={{semester:1}} label="Create account" submit={async ({password,...profile})=>{
         await api.post('/auth/register',{profile,password});
         toast('Account created. You can sign in now.');
